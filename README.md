@@ -1,6 +1,7 @@
 # VYORA
 
 **Intelligence beneath the surface.** VYORA is a local-first agricultural intelligence foundation for investigating field evidence, initially demonstrated with a sample Bihar maize field. It records farmer observations, provides deterministic investigation prompts, distinguishes known from unknown, and keeps a field history. It does not claim an AI diagnosis or measured underground conditions.
+Deployment link : https://vyora-indol-seven.vercel.app
 
 ## Stack
 - React 18 + TypeScript 5 + Vite 6
