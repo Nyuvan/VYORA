@@ -1,0 +1,673 @@
+/* ═══════════════════════════════════════════════════════════════════
+   VYORA — base, shell, navigation, typography primitives, shared tags
+   ═══════════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* In-page navigation smoothness is applied in JS so it can respect reduced motion. */
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+figure,
+blockquote,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--forest);
+  color: var(--ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.vy-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.vy-main {
+  flex: 1;
+}
+
+.vy-wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.vy-skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  background: var(--forest-deep);
+  color: var(--ivory);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  transition: top 0.18s var(--ease);
+}
+
+.vy-skip:focus {
+  top: 1rem;
+}
+
+/* ── Shared type primitives ───────────────────────────────────────── */
+
+.vy-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.vy-eyebrow-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 4px rgba(169, 118, 31, 0.14);
+}
+
+.vy-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.vy-display em,
+.vy-demo-title em,
+.vy-hero-title em {
+  font-style: italic;
+  color: var(--moss);
+}
+
+.vy-display-sm {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.vy-display-sm em {
+  font-style: italic;
+  color: var(--moss);
+}
+
+.vy-display-light {
+  color: var(--ivory);
+}
+
+.vy-display-light em {
+  color: var(--sage);
+}
+
+.vy-section-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.vy-section-label span {
+  color: var(--amber-ink);
+}
+
+.vy-section-label-light {
+  color: rgba(242, 235, 217, 0.78);
+}
+
+.vy-section-label-light span {
+  color: var(--amber-soft);
+}
+
+.vy-text-link {
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line-strong);
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+.vy-text-link:hover {
+  color: var(--forest);
+  border-color: var(--forest);
+}
+
+/* ── Tags: the epistemic vocabulary ───────────────────────────────── */
+
+.vy-tag,
+.vyora-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--r-xs);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.vy-tag-observed,
+.vyora-tag-observed {
+  background: rgba(18, 54, 42, 0.1);
+  border-color: rgba(18, 54, 42, 0.4);
+  color: var(--forest);
+}
+
+.vy-tag-farmer-reported,
+.vyora-tag-reported {
+  background: rgba(107, 81, 56, 0.1);
+  border-color: rgba(107, 81, 56, 0.42);
+  color: var(--soil);
+}
+
+.vy-tag-measured,
+.vyora-tag-measured {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ivory);
+}
+
+.vy-tag-inferred,
+.vyora-tag-inferred {
+  background: rgba(169, 118, 31, 0.13);
+  border-color: rgba(169, 118, 31, 0.55);
+  color: var(--amber-ink);
+}
+
+.vy-tag-illustrative,
+.vyora-tag-illustrative {
+  background: transparent;
+  border-color: rgba(16, 31, 24, 0.34);
+  border-style: dashed;
+  color: var(--ink-soft);
+}
+
+.vy-tag-missing,
+.vyora-tag-missing {
+  background: transparent;
+  border-color: rgba(148, 71, 43, 0.55);
+  border-style: dotted;
+  color: var(--rust);
+}
+
+.vy-tag-inline {
+  margin-left: 0.2rem;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────── */
+
+.vy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  padding: 0.7rem 1.15rem;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.vy-btn-cta {
+  background: var(--forest);
+  color: var(--ivory);
+  border-color: var(--forest);
+  padding: 0.85rem 1.4rem;
+  font-size: 0.9rem;
+}
+
+.vy-btn-cta:hover {
+  background: var(--forest-deep);
+  border-color: var(--forest-deep);
+}
+
+.vy-btn-cta:active {
+  transform: translateY(1px);
+}
+
+.vy-btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.vy-btn-secondary:hover {
+  border-color: var(--forest);
+  background: rgba(18, 54, 42, 0.05);
+}
+
+.vy-btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: transparent;
+  padding-inline: 0.65rem;
+}
+
+.vy-btn-ghost:hover {
+  color: var(--forest);
+  background: rgba(18, 54, 42, 0.05);
+}
+
+.vy-btn-primary {
+  background: var(--forest);
+  color: var(--ivory);
+  border-color: var(--forest);
+}
+
+.vy-btn-primary:hover {
+  background: var(--forest-deep);
+}
+
+/* ── Header ───────────────────────────────────────────────────────── */
+
+.vy-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  color: var(--ink);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+
+.vy-header.is-scrolled {
+  background: rgba(242, 235, 217, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom-color: var(--line);
+}
+
+.vy-header.is-on-dark:not(.is-scrolled) {
+  color: var(--ivory);
+}
+
+.vy-header-inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 0 var(--gutter);
+  height: 4.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.vy-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.25rem 0;
+}
+
+.vy-brand-mark {
+  width: 1.65rem;
+  height: 1.65rem;
+  color: currentColor;
+}
+
+.vy-brand-word {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.3em;
+}
+
+.vy-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.vy-nav-link {
+  position: relative;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  padding: 0.5rem 0.7rem;
+  color: inherit;
+  opacity: 0.82;
+  transition: opacity 0.18s var(--ease);
+}
+
+.vy-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 0.28rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.24s var(--ease);
+}
+
+.vy-nav-link:hover {
+  opacity: 1;
+}
+
+.vy-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.vy-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: 0.75rem;
+}
+
+.vy-header-cta {
+  padding: 0.62rem 1.05rem;
+  font-size: 0.82rem;
+}
+
+.vy-header.is-on-dark:not(.is-scrolled) .vy-header-cta {
+  background: var(--ivory);
+  color: var(--forest-deep);
+  border-color: var(--ivory);
+}
+
+.vy-header.is-on-dark:not(.is-scrolled) .vy-header-cta:hover {
+  background: var(--paper);
+  border-color: var(--paper);
+}
+
+.vy-menu-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.2rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+
+.vy-menu-bars {
+  position: relative;
+  width: 1.15rem;
+  height: 0.7rem;
+  display: inline-block;
+}
+
+.vy-menu-bars i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.24s var(--ease), top 0.24s var(--ease);
+}
+
+.vy-menu-bars i:first-child {
+  top: 0.12rem;
+}
+
+.vy-menu-bars i:last-child {
+  top: 0.56rem;
+}
+
+.vy-menu-bars.is-open i:first-child {
+  top: 0.34rem;
+  transform: rotate(45deg);
+}
+
+.vy-menu-bars.is-open i:last-child {
+  top: 0.34rem;
+  transform: rotate(-45deg);
+}
+
+.vy-mobile-menu {
+  display: none;
+  background: var(--ivory);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem var(--gutter) 1.25rem;
+  box-shadow: 0 24px 40px -28px rgba(10, 29, 22, 0.5);
+}
+
+.vy-mobile-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--ink);
+  text-align: left;
+}
+
+.vy-mobile-index {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--amber-ink);
+}
+
+/* ── Footer ───────────────────────────────────────────────────────── */
+
+.vy-footer {
+  background: var(--forest-black);
+  color: rgba(242, 235, 217, 0.8);
+  padding: clamp(3rem, 6vw, 5rem) 0 1.75rem;
+}
+
+.vy-footer-inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 0.8fr;
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.vy-footer-word {
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  font-size: 0.95rem;
+  color: var(--ivory);
+}
+
+.vy-footer-line {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: var(--ivory);
+  margin-top: 0.75rem;
+  font-style: italic;
+}
+
+.vy-footer-note {
+  margin-top: 1rem;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: rgba(242, 235, 217, 0.62);
+  max-width: 34ch;
+}
+
+.vy-footer-head {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 0.9rem;
+}
+
+.vy-footer-col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: var(--fs-sm);
+}
+
+.vy-footer-col li {
+  color: rgba(242, 235, 217, 0.66);
+}
+
+.vy-footer-link {
+  color: rgba(242, 235, 217, 0.86);
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 235, 217, 0.3);
+  text-underline-offset: 3px;
+}
+
+.vy-footer-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.vy-footer-base {
+  max-width: var(--maxw);
+  margin: 2.75rem auto 0;
+  padding: 1.25rem var(--gutter) 0;
+  border-top: 1px solid rgba(242, 235, 217, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgba(242, 235, 217, 0.45);
+}
+
+/* ── Responsive shell ─────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .vy-footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vy-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 820px) {
+  .vy-nav {
+    display: none;
+  }
+
+  .vy-menu-toggle {
+    display: inline-flex;
+  }
+
+  .vy-header-actions {
+    margin-left: auto;
+  }
+
+  .vy-mobile-menu {
+    display: block;
+  }
+}
+
+@media (max-width: 560px) {
+  .vy-header-inner {
+    height: 4rem;
+  }
+
+  .vy-header-cta {
+    display: none;
+  }
+
+  .vy-footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,32 @@
+pub struct ObservationInput {
+    stage: str
+    symptoms: str
+    standing_water: bool
+}
+
+pub struct ObservationResponse {
+    valid: bool
+    reason: str
+}
+
+pub fn validate_observation(input: ObservationInput) -> ObservationResponse {
+    if input.stage.len() > 0 && input.symptoms.len() > 0 {
+        ObservationResponse { valid: true, reason: "observation accepted" }
+    } else {
+        ObservationResponse { valid: false, reason: "stage and symptoms required" }
+    }
+}
+
+test "observation validation test" {
+    let good: ObservationInput = ObservationInput { stage: "V6 vegetative", symptoms: "yellowing leaves", standing_water: true }
+    assert(validate_observation(good).valid)
+    assert(!validate_observation(ObservationInput { stage: "", symptoms: "yellowing leaves", standing_water: true }).valid)
+}
+
+pub fn main() -> u8 {
+    if validate_observation(ObservationInput { stage: "V6 vegetative", symptoms: "yellowing leaves", standing_water: true }).valid {
+        0
+    } else {
+        1
+    }
+}

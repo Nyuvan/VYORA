@@ -1,0 +1,17 @@
+{
+  "name": "vyora",
+  "private": true,
+  "version": "0.1.0",
+  "description": "VYORA — Intelligence beneath the surface. Evidence-first agricultural intelligence for Bihar maize.",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @vyora/web",
+    "build": "npm run build -w @vyora/web",
+    "preview": "npm run preview -w @vyora/web",
+    "typecheck": "npm run typecheck -w @vyora/web",
+    "test": "npm run test -w @vyora/web",
+    "check": "npm run typecheck && npm run test && npm run build"
+  }
+}

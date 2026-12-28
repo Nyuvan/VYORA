@@ -1,0 +1,4 @@
+test "vyora sample test" {
+    let x: u64 = 42;
+    assert(x == 42);
+}
