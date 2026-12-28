@@ -8,10 +8,21 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @vyora/web",
+    "dev:api": "node services/api/server.mjs",
+    "start:api": "node services/api/server.mjs",
     "build": "npm run build -w @vyora/web",
     "preview": "npm run preview -w @vyora/web",
     "typecheck": "npm run typecheck -w @vyora/web",
-    "test": "npm run test -w @vyora/web",
+    "test:api": "node --test services/api/tests/*.test.mjs",
+    "test": "npm run test -w @vyora/web && npm run test:api",
+    "api:migrate": "node services/api/migrate.mjs",
     "check": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "zod": "^4.6.7",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
   }
 }

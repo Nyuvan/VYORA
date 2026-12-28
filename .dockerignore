@@ -1,0 +1,11 @@
+.git
+.dockerignore
+node_modules
+**/node_modules
+apps/web/dist
+services/api/data
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

@@ -4,14 +4,16 @@ import { HomePage } from './HomePage';
 import { DemoPage } from './DemoPage';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
+import { useLanguage } from '../i18n';
 
 export const App: React.FC = () => {
   const { route, navigate } = useRoute();
+  const { language } = useLanguage();
 
   return (
     <div className="vy-shell" data-route={route}>
       <a className="vy-skip" href="#vy-main">
-        Skip to content
+        {language === 'hi' ? 'मुख्य सामग्री पर जाएँ' : 'Skip to content'}
       </a>
       <SiteHeader route={route} onNavigate={navigate} />
       <main id="vy-main" className="vy-main">

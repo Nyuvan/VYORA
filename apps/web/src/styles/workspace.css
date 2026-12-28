@@ -221,7 +221,9 @@
   border-radius: var(--r-xs);
   border: 1px solid var(--line-strong);
   color: var(--ink-soft);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .vyora-badge-sample {
@@ -1058,6 +1060,73 @@ input[type='radio'] {
   border: 1px solid var(--line);
 }
 
+/* ── Auth gate ────────────────────────────────────────────────────── */
+
+.vyora-auth-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vyora-auth-card {
+  max-width: 30rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vyora-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.vyora-auth-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper, #fff);
+}
+
+.vyora-auth-identity {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ── Photo gallery ────────────────────────────────────────────────── */
+
+.vyora-photo-gallery-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+}
+
+.vyora-photo-gallery-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.78rem;
+}
+
+.vyora-photo-gallery-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line);
+  background: var(--sand, #f4efe3);
+}
+
 /* ── Responsive workspace ─────────────────────────────────────────── */
 
 @media (max-width: 1080px) {
@@ -1113,5 +1182,555 @@ input[type='radio'] {
 
   .vyora-card {
     padding: 1rem;
+  }
+}
+
+/* ── Auth additions ───────────────────────────────────────────────── */
+
+.vyora-auth-card {
+  width: 100%;
+}
+
+.vyora-auth-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vyora-language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+.vyora-language-switch .vyora-input {
+  width: auto;
+  min-height: 2rem;
+  padding: 0.3rem 1.75rem 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  background-position: calc(100% - 0.85rem) 0.85rem, calc(100% - 0.55rem) 0.85rem;
+}
+
+.vyora-auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+/* ── Onboarding & profile ─────────────────────────────────────────── */
+
+.vyora-onboarding {
+  max-width: 44rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.vyora-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.vyora-stepper-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.vyora-stepper-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+}
+
+.vyora-stepper-item.is-active {
+  color: var(--forest);
+  border-color: var(--forest);
+  background: rgba(18, 54, 42, 0.07);
+}
+
+.vyora-stepper-item.is-active .vyora-stepper-index {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--ivory);
+}
+
+.vyora-stepper-item.is-done {
+  color: var(--ink-soft);
+}
+
+.vyora-welcome-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-block: 1rem;
+  background: var(--ivory-soft);
+}
+
+.vyora-welcome-line {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.vyora-welcome-line strong {
+  color: var(--ink);
+}
+
+/* ── Plant Black Box (Milestone 5) ────────────────────────────────── */
+
+.vyora-bb {
+  border-top: 2px solid var(--forest);
+}
+
+.vyora-bb-badges {
+  margin-top: 0.75rem;
+}
+
+.vyora-bb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1.25rem;
+  padding: 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(18, 54, 42, 0.035);
+}
+
+.vyora-bb-tab {
+  flex: 1 1 auto;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  padding: 0.5rem 0.75rem;
+  min-height: 2.4rem;
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+.vyora-bb-tab:hover {
+  color: var(--forest);
+  background: rgba(18, 54, 42, 0.06);
+}
+
+.vyora-bb-tab.is-active {
+  background: var(--paper);
+  border-color: var(--line-strong);
+  color: var(--forest);
+}
+
+.vyora-bb-tab:focus-visible,
+.vyora-bb-filter:focus-visible,
+.vyora-text-link:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+.vyora-bb-panel {
+  min-width: 0;
+}
+
+.vyora-bb-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.vyora-bb-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(255, 253, 246, 0.65);
+  min-width: 0;
+}
+
+.vyora-bb-stat span {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--ink-faint);
+}
+
+.vyora-bb-stat strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--forest);
+}
+
+.vyora-bb-section {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(255, 253, 246, 0.5);
+}
+
+.vyora-bb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.vyora-bb-subcard {
+  padding: 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(255, 253, 246, 0.55);
+  min-width: 0;
+}
+
+.vyora-bb-subhead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.vyora-bb-list,
+.vyora-bb-cautions,
+.vyora-bb-followup-list {
+  margin: 0.55rem 0 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.vyora-bb-cautions {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.vyora-bb-chip-list,
+.vyora-bb-change-list {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.vyora-bb-change-list {
+  flex-direction: column;
+}
+
+.vyora-bb-missing-chip,
+.vyora-bb-known-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--paper);
+  max-width: 100%;
+}
+
+.vyora-bb-missing-chip {
+  border-color: rgba(169, 118, 31, 0.35);
+}
+
+.vyora-bb-facts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+}
+
+.vyora-bb-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.84rem;
+}
+
+.vyora-bb-facts dt {
+  color: var(--ink-faint);
+}
+
+.vyora-bb-facts dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.vyora-bb-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.vyora-bb-filter {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.38rem 0.75rem;
+  min-height: 2.1rem;
+  cursor: pointer;
+}
+
+.vyora-bb-filter.is-active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--ivory);
+}
+
+.vyora-bb-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.vyora-bb-timeline-item {
+  position: relative;
+  padding: 0.8rem 0.9rem 0.8rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(255, 253, 246, 0.6);
+}
+
+.vyora-bb-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.7rem;
+  bottom: 0.7rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--forest);
+  opacity: 0.55;
+}
+
+.vyora-bb-timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.vyora-bb-timeline-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+}
+
+.vyora-bb-timeline-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--forest);
+}
+
+.vyora-bb-timeline-body {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.vyora-bb-timeline-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.vyora-bb-inline-photo img {
+  display: inline-block;
+  vertical-align: middle;
+  width: 3.25rem;
+  height: 3.25rem;
+  object-fit: cover;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line-strong);
+  margin-left: 0.4rem;
+}
+
+.vyora-bb-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.vyora-text-link {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--forest);
+  background: transparent;
+  border: none;
+  padding: 0.2rem 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.vyora-bb-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vyora-bb-compare-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.vyora-bb-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--paper);
+  font-size: 0.84rem;
+}
+
+.vyora-bb-change.is-new {
+  border-left: 3px solid var(--amber-ink);
+}
+
+.vyora-bb-change.is-persistent {
+  border-left: 3px solid var(--forest);
+}
+
+.vyora-bb-change.is-no_longer_reported {
+  border-left: 3px solid var(--ink-faint);
+}
+
+.vyora-bb-inline-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.vyora-bb-followup-item {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(255, 253, 246, 0.55);
+  margin-top: 0.5rem;
+}
+
+.vyora-bb-followup-item.is-overdue {
+  border-color: rgba(169, 118, 31, 0.55);
+}
+
+.vyora-bb-followup-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+
+.vyora-bb-followup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+@media (max-width: 900px) {
+  .vyora-bb-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vyora-bb-grid,
+  .vyora-bb-compare-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .vyora-bb-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vyora-bb-tabs {
+    flex-direction: column;
+  }
+  .vyora-bb-tab {
+    width: 100%;
+    text-align: left;
+  }
+  .vyora-bb-facts > div {
+    flex-direction: column;
+  }
+  .vyora-bb-facts dd {
+    text-align: left;
+  }
+  .vyora-bb-pagination .vyora-btn,
+  .vyora-bb-subhead .vyora-btn {
+    width: 100%;
+  }
+  .vyora-bb-inline-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vyora-bb-tab,
+  .vyora-bb-filter {
+    transition: none;
   }
 }

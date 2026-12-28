@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { Route } from '../app/router';
+import { L, useLanguage } from '../i18n';
 
 interface SiteHeaderProps {
   route: Route;
@@ -7,13 +8,14 @@ interface SiteHeaderProps {
 }
 
 const HOME_SECTIONS = [
-  { id: 'premise', label: 'Premise' },
-  { id: 'evidence', label: 'Evidence' },
-  { id: 'method', label: 'Method' },
-  { id: 'underground', label: 'Underground' },
+  { id: 'premise', en: 'Premise', hi: 'आधार' },
+  { id: 'evidence', en: 'Evidence', hi: 'प्रमाण' },
+  { id: 'method', en: 'Method', hi: 'तरीका' },
+  { id: 'underground', en: 'Underground', hi: 'ज़मीन के नीचे' },
 ];
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ route, onNavigate }) => {
+  const { language, setLanguage } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -52,7 +54,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ route, onNavigate }) => 
             if (route === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
             else onNavigate('home');
           }}
-          aria-label="VYORA — go to homepage"
+          aria-label={L(language, 'VYORA — go to homepage', 'VYORA — मुखपृष्ठ पर जाएँ')}
         >
           <svg className="vy-brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
             <path d="M16 3v16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -70,15 +72,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ route, onNavigate }) => 
           <span className="vy-brand-word">VYORA</span>
         </button>
 
-        <nav className="vy-nav" aria-label="Primary">
+        <nav className="vy-nav" aria-label={L(language, 'Primary', 'मुख्य मेन्यू')}>
           {HOME_SECTIONS.map((s) => (
             <button key={s.id} type="button" className="vy-nav-link" onClick={() => goToSection(s.id)}>
-              {s.label}
+              {language === 'hi' ? s.hi : s.en}
             </button>
           ))}
           {route !== 'demo' && (
             <button type="button" className="vy-nav-link" onClick={() => onNavigate('demo')}>
-              Field demo
+              {L(language, 'Field demo', 'खेत डेमो')}
             </button>
           )}
         </nav>
@@ -86,10 +88,18 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ route, onNavigate }) => 
         <div className="vy-header-actions">
           <button
             type="button"
+            className="vy-lang-toggle"
+            onClick={() => setLanguage(language === 'hi' ? 'en' : 'hi')}
+            aria-label={L(language, 'Switch to Hindi', 'Switch to English')}
+          >
+            {language === 'hi' ? 'English' : 'हिंदी'}
+          </button>
+          <button
+            type="button"
             className="vy-btn vy-btn-cta vy-header-cta"
             onClick={() => onNavigate(route === 'demo' ? 'home' : 'demo')}
           >
-            {route === 'demo' ? 'Back to story' : 'Open the demo'}
+            {route === 'demo' ? L(language, 'Back to story', 'कहानी पर वापस') : L(language, 'Open the demo', 'डेमो खोलें')}
           </button>
           <button
             type="button"
@@ -98,7 +108,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ route, onNavigate }) => 
             aria-controls="vy-mobile-menu"
             onClick={() => setMenuOpen((o) => !o)}
           >
-            <span className="vy-menu-toggle-label">{menuOpen ? 'Close' : 'Menu'}</span>
+            <span className="vy-menu-toggle-label">
+              {menuOpen ? L(language, 'Close', 'बंद करें') : L(language, 'Menu', 'मेन्यू')}
+            </span>
             <span className={`vy-menu-bars${menuOpen ? ' is-open' : ''}`} aria-hidden="true">
               <i />
               <i />
@@ -112,7 +124,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ route, onNavigate }) => 
           {HOME_SECTIONS.map((s) => (
             <button key={s.id} type="button" className="vy-mobile-link" onClick={() => goToSection(s.id)}>
               <span className="vy-mobile-index">{String(HOME_SECTIONS.indexOf(s) + 1).padStart(2, '0')}</span>
-              {s.label}
+              {language === 'hi' ? s.hi : s.en}
             </button>
           ))}
           <button
@@ -124,7 +136,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ route, onNavigate }) => 
             }}
           >
             <span className="vy-mobile-index">05</span>
-            Field demo
+            {L(language, 'Field demo', 'खेत डेमो')}
           </button>
         </div>
       )}

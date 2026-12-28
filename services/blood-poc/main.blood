@@ -1,32 +1,1006 @@
-pub struct ObservationInput {
-    stage: str
-    symptoms: str
-    standing_water: bool
+@derive(std.Json)
+pub struct FieldObservation {
+    pub field_id: str
+    pub stage: str
+    pub symptoms: str
+    pub standing_water: bool
+    pub leaf_discoloration: str
+    pub soil_condition: str
+    pub observation_type: str
+    pub soil_description: str
+    pub soil_description_source: str
+    pub soil_lab_available: bool
+    pub soil_lab_summary: str
+    pub photo_count: u64
+    pub soil_test_available: bool
+    pub soil_test_notes: str
+    pub standing_water_hours: u64
 }
 
-pub struct ObservationResponse {
-    valid: bool
-    reason: str
+@derive(std.Json)
+pub struct EvidenceItem {
+    pub kind: str
+    pub text: str
+    pub epistemic_class: str
 }
 
-pub fn validate_observation(input: ObservationInput) -> ObservationResponse {
-    if input.stage.len() > 0 && input.symptoms.len() > 0 {
-        ObservationResponse { valid: true, reason: "observation accepted" }
+@derive(std.Json)
+pub struct DiagnosticHypothesis {
+    pub rank: u64
+    pub title: str
+    pub rationale: str
+    pub supporting_evidence: str
+    pub contradicting_evidence: str
+    pub missing_evidence: str
+}
+
+@derive(std.Json)
+pub struct RootZoneLayer {
+    pub id: str
+    pub label: str
+    pub depth_label: str
+    pub tag: str
+    pub headline: str
+    pub detail: str
+    pub epistemic_warning: str
+}
+
+@derive(std.Json)
+pub struct AssessmentResult {
+    pub valid: bool
+    pub engine_version: str
+    pub epistemic_class: str
+    pub primary_hypothesis: str
+    pub supporting_evidence: str
+    pub contradicting_evidence: str
+    pub missing_evidence: str
+    pub recommendation: str
+    pub hypotheses: Vec<DiagnosticHypothesis>
+    pub evidence: Vec<EvidenceItem>
+    pub missing_information: Vec<str>
+    pub recommendations: Vec<str>
+    pub root_zone_layers: Vec<RootZoneLayer>
+    pub error: str
+}
+
+pub fn build_root_zone_layers(obs: FieldObservation) -> Vec<RootZoneLayer> {
+    let has_photos = obs.photo_count > 0;
+    let has_soil_lab = obs.soil_test_available || obs.soil_lab_available;
+    let has_symptoms = obs.symptoms.len() > 0;
+    let surface_headline = if obs.standing_water {
+        "Standing water reported at soil surface"
     } else {
-        ObservationResponse { valid: false, reason: "stage and symptoms required" }
+        "No surface ponding reported"
+    };
+    let topsoil_tag = if has_soil_lab { "Measured" } else { "Inferred" };
+    let topsoil_headline = if has_soil_lab {
+        "Partial soil test info recorded (check notes)"
+    } else if obs.standing_water {
+        "Inferred oxygen-stress / leaching risk (unmeasured)"
+    } else {
+        "Root-zone nutrient & oxygen state unmeasured"
+    };
+    [
+        RootZoneLayer {
+            id: "canopy",
+            label: "Above-ground Canopy & Whorl",
+            depth_label: "Above soil surface",
+            tag: "Observed",
+            headline: if has_symptoms { "Foliar/growth signals logged in scout entry" } else { "No foliar symptoms flagged in current entry" },
+            detail: "Canopy signals come from scout-reported above-ground observation and crop stage.",
+            epistemic_warning: if has_photos {
+                "Attached leaf photo is an above-ground visual record only; it cannot verify root or soil nutrient status below."
+            } else {
+                "Canopy appearance is a surface clue, not direct proof of underground cause."
+            }
+        },
+        RootZoneLayer {
+            id: "surface",
+            label: "Soil Surface & Drainage Interface",
+            depth_label: "0-5 cm",
+            tag: "Farmer-reported",
+            headline: surface_headline,
+            detail: if obs.standing_water {
+                "Farmer report indicates water accumulated on the surface; drainage rate and infiltration depth remain unmeasured."
+            } else {
+                "No ponding entered in this scout entry; infiltration rate and crusting remain unmeasured."
+            },
+            epistemic_warning: "Surface condition is farmer-reported context, not an instrumented moisture sensor reading."
+        },
+        RootZoneLayer {
+            id: "topsoil",
+            label: "Primary Root & Rhizosphere Zone",
+            depth_label: "5-25 cm (V4-V8 active roots)",
+            tag: topsoil_tag,
+            headline: topsoil_headline,
+            detail: if has_soil_lab {
+                "Soil test was marked available in the record; verify exact lab metrics in notes."
+            } else if obs.standing_water {
+                "Because surface water is standing, subsurface pore hypoxia and nitrate leaching are plausible hypotheses, not measured facts."
+            } else {
+                "No soil probe, redox, EC/pH, or lab N/Zn data exists for this field."
+            },
+            epistemic_warning: "Leaf color or a canopy photo never proves what is happening inside the 5-25 cm root zone."
+        },
+        RootZoneLayer {
+            id: "subsoil",
+            label: "Subsurface Profile & Root Architecture",
+            depth_label: "25-60 cm",
+            tag: "Illustrative",
+            headline: "Illustrative maize root-depth schematic",
+            detail: if obs.soil_description.len() > 0 {
+                "Soil context is recorded as farmer-reported or measured; subsurface structure is illustrative."
+            } else {
+                "Subsurface compaction, water table depth, and deeper root branching are shown illustratively."
+            },
+            epistemic_warning: "Illustrative anatomical schematic only; actual root depth and subsoil moisture have not been excavated or measured."
+        }
+    ]
+}
+
+pub fn assess_observation(obs: FieldObservation) -> AssessmentResult {
+    if obs.stage.len() == 0 || obs.symptoms.len() == 0 {
+        return AssessmentResult {
+            valid: false,
+            engine_version: "vyora-bihar-maize-v1",
+            epistemic_class: "invalid",
+            primary_hypothesis: "",
+            supporting_evidence: "",
+            contradicting_evidence: "",
+            missing_evidence: "stage and symptoms required",
+            recommendation: "Provide valid crop stage and observable symptoms before assessment.",
+            hypotheses: [],
+            evidence: [],
+            missing_information: ["crop stage", "observable symptoms"],
+            recommendations: ["Provide valid crop stage and observable symptoms before assessment."],
+            root_zone_layers: [],
+            error: "invalid_observation: stage and symptoms required"
+        };
+    }
+
+    let is_yellow = obs.symptoms.contains("yellow") || obs.leaf_discoloration.contains("yellow");
+    let is_waterlogged = obs.standing_water || obs.soil_condition.contains("waterlogged") || obs.soil_condition.contains("flood");
+
+    if is_yellow && is_waterlogged {
+        AssessmentResult {
+            valid: true,
+            engine_version: "vyora-bihar-maize-v1",
+            epistemic_class: "observed_and_farmer_reported",
+            primary_hypothesis: "Waterlogging / Root-zone hypoxia in Bihar silt loam",
+            supporting_evidence: "Standing water reported / soil condition indicates excess moisture alongside foliar yellowing.",
+            contradicting_evidence: "None reported.",
+            missing_evidence: "Root inspection depth and lateral root hair coloration (white vs brown).",
+            recommendation: "Ensure field drainage channels are cleared; avoid nitrogen top-dressing until oxygenation improves; inspect root structure at 15-30cm.",
+            hypotheses: [
+                DiagnosticHypothesis {
+                    rank: 1,
+                    title: "Waterlogging / Root-zone hypoxia in Bihar silt loam",
+                    rationale: "Standing water or waterlogged soil together with yellowing supports root-zone oxygen limitation.",
+                    supporting_evidence: "Standing water reported or waterlogged soil condition reported; foliar yellowing observed.",
+                    contradicting_evidence: "None reported.",
+                    missing_evidence: "Root inspection depth and lateral root hair coloration (white vs brown)."
+                },
+                DiagnosticHypothesis {
+                    rank: 2,
+                    title: "Early nitrogen deficiency",
+                    rationale: "Yellowing can also reflect nitrogen shortage, but standing water is a stronger acute signal.",
+                    supporting_evidence: "Foliar yellowing observed.",
+                    contradicting_evidence: "Standing water points to hypoxia as the first investigation target.",
+                    missing_evidence: "Recent fertilizer history, soil nitrate test, and lower leaf progression."
+                }
+            ],
+            evidence: [
+                EvidenceItem { kind: "observed", text: "Foliar yellowing reported by scout.", epistemic_class: "observed" },
+                EvidenceItem { kind: "farmer_reported", text: "Standing water or waterlogged soil condition reported.", epistemic_class: "farmer_reported" }
+            ],
+            missing_information: ["Root inspection depth and lateral root hair coloration (white vs brown).", "Exact duration of standing water."],
+            recommendations: [
+                "Ensure field drainage channels are cleared.",
+                "Avoid nitrogen top-dressing until oxygenation improves.",
+                "Inspect root structure at 15-30cm."
+            ],
+            root_zone_layers: build_root_zone_layers(obs),
+            error: ""
+        }
+    } else if is_yellow {
+        AssessmentResult {
+            valid: true,
+            engine_version: "vyora-bihar-maize-v1",
+            epistemic_class: "observed_and_farmer_reported",
+            primary_hypothesis: "Possible early nitrogen deficiency or transitional yellowing",
+            supporting_evidence: "Foliar yellowing noted without immediate standing water.",
+            contradicting_evidence: "No explicit waterlogging confirmed.",
+            missing_evidence: "Recent fertilizer history, soil nitrate test, and lower leaf progression.",
+            recommendation: "Review fertilizer application schedule; examine lower leaves for V-shaped yellowing starting from tips.",
+            hypotheses: [
+                DiagnosticHypothesis {
+                    rank: 1,
+                    title: "Possible early nitrogen deficiency or transitional yellowing",
+                    rationale: "Yellowing without standing water points first to nitrogen status or transitional stress.",
+                    supporting_evidence: "Foliar yellowing noted without immediate standing water.",
+                    contradicting_evidence: "No explicit waterlogging confirmed.",
+                    missing_evidence: "Recent fertilizer history, soil nitrate test, and lower leaf progression."
+                }
+            ],
+            evidence: [
+                EvidenceItem { kind: "observed", text: "Foliar yellowing observed.", epistemic_class: "observed" }
+            ],
+            missing_information: ["Recent fertilizer history", "Soil nitrate test", "Lower leaf progression"],
+            recommendations: [
+                "Review fertilizer application schedule.",
+                "Examine lower leaves for V-shaped yellowing starting from tips."
+            ],
+            root_zone_layers: build_root_zone_layers(obs),
+            error: ""
+        }
+    } else {
+        AssessmentResult {
+            valid: true,
+            engine_version: "vyora-bihar-maize-v1",
+            epistemic_class: "observed_and_farmer_reported",
+            primary_hypothesis: "General crop monitoring state - no acute stress signature matched",
+            supporting_evidence: "Observations recorded successfully.",
+            contradicting_evidence: "None.",
+            missing_evidence: "Specific symptom details.",
+            recommendation: "Continue regular scouting cycle.",
+            hypotheses: [
+                DiagnosticHypothesis {
+                    rank: 1,
+                    title: "General crop monitoring state - no acute stress signature matched",
+                    rationale: "No yellowing or waterlogging signature matched the deterministic rule set.",
+                    supporting_evidence: "Observations recorded successfully.",
+                    contradicting_evidence: "None.",
+                    missing_evidence: "Specific symptom details."
+                }
+            ],
+            evidence: [
+                EvidenceItem { kind: "observed", text: "Scout observation recorded.", epistemic_class: "observed" }
+            ],
+            missing_information: ["Specific symptom details"],
+            recommendations: ["Continue regular scouting cycle."],
+            root_zone_layers: build_root_zone_layers(obs),
+            error: ""
+        }
     }
 }
 
-test "observation validation test" {
-    let good: ObservationInput = ObservationInput { stage: "V6 vegetative", symptoms: "yellowing leaves", standing_water: true }
-    assert(validate_observation(good).valid)
-    assert(!validate_observation(ObservationInput { stage: "", symptoms: "yellowing leaves", standing_water: true }).valid)
+@derive(std.Json)
+pub struct ChangeItem {
+    pub code: str
+    pub detail: str
 }
 
-pub fn main() -> u8 {
-    if validate_observation(ObservationInput { stage: "V6 vegetative", symptoms: "yellowing leaves", standing_water: true }).valid {
-        0
+@derive(std.Json)
+pub struct MissingItem {
+    pub code: str
+    pub provenance: str
+}
+
+@derive(std.Json)
+pub struct ItemChange {
+    pub item: str
+    pub status: str
+    pub provenance: str
+}
+
+@derive(std.Json)
+pub struct CompareInput {
+    pub mode: str
+    pub same_field: bool
+    pub earlier_id: str
+    pub later_id: str
+    pub earlier_recorded_at: str
+    pub later_recorded_at: str
+    pub earlier_stage: str
+    pub later_stage: str
+    pub earlier_symptoms: Vec<str>
+    pub later_symptoms: Vec<str>
+    pub earlier_standing_water: bool
+    pub later_standing_water: bool
+    pub earlier_soil_test: bool
+    pub later_soil_test: bool
+}
+
+@derive(std.Json)
+pub struct CompareResult {
+    pub valid: bool
+    pub engine_version: str
+    pub meaningful: bool
+    pub not_meaningful_reason: str
+    pub earlier_id: str
+    pub later_id: str
+    pub symptom_changes: Vec<ItemChange>
+    pub standing_water_status: str
+    pub soil_test_status: str
+    pub crop_stage_changed: bool
+    pub summary: Vec<str>
+    pub missing_information: Vec<MissingItem>
+    pub cautions: Vec<str>
+}
+
+pub fn compare_observations(inp: CompareInput) -> CompareResult {
+    let meaningful = inp.same_field && inp.earlier_id.len() > 0 && inp.later_id.len() > 0 && inp.earlier_id != inp.later_id;
+    let reason = if !inp.same_field {
+        "Observations belong to different fields; direct comparison is not meaningful."
+    } else if inp.earlier_id == inp.later_id {
+        "Choose two different observations to compare."
+    } else if inp.earlier_id.len() == 0 || inp.later_id.len() == 0 {
+        "Both observations must be identified before comparison."
     } else {
-        1
+        ""
+    };
+    let symptom_changes: Vec<ItemChange> = Vec.new();
+    let summary: Vec<str> = Vec.new();
+    let missing_information: Vec<MissingItem> = Vec.new();
+    let cautions: Vec<str> = Vec.new();
+    let sw_status = if !inp.earlier_standing_water && inp.later_standing_water {
+        "new"
+    } else if inp.earlier_standing_water && inp.later_standing_water {
+        "persistent"
+    } else if inp.earlier_standing_water && !inp.later_standing_water {
+        "no_longer_reported"
+    } else {
+        "unchanged"
+    };
+    let soil_status = if !inp.earlier_soil_test && inp.later_soil_test {
+        "new"
+    } else if inp.earlier_soil_test && inp.later_soil_test {
+        "persistent"
+    } else if inp.earlier_soil_test && !inp.later_soil_test {
+        "no_longer_reported"
+    } else {
+        "missing"
+    };
+    let stage_changed = inp.earlier_stage != inp.later_stage;
+
+    if meaningful {
+        let added: u64 = 0;
+        let dropped: u64 = 0;
+        for s in inp.earlier_symptoms {
+            if inp.later_symptoms.contains(s) {
+                symptom_changes.push(ItemChange { item: s.clone(), status: "persistent", provenance: "observed" });
+            } else {
+                symptom_changes.push(ItemChange { item: s.clone(), status: "no_longer_reported", provenance: "observed" });
+                dropped += 1;
+            }
+        }
+        for s in inp.later_symptoms {
+            if !inp.earlier_symptoms.contains(s) {
+                symptom_changes.push(ItemChange { item: s.clone(), status: "new", provenance: "observed" });
+                added += 1;
+            }
+        }
+        if added > 0 {
+            summary.push("New symptom(s) reported in the later observation: $added.");
+        }
+        if dropped > 0 {
+            summary.push("$dropped previously reported symptom(s) were not reported in the later observation; this does not prove they resolved.");
+        }
+        if added == 0 && dropped == 0 && inp.later_symptoms.len() > 0 {
+            summary.push("The reported symptom checklist is unchanged between the two observations.");
+        }
+        if sw_status == "new" {
+            summary.push("Standing water was newly reported in the later observation.");
+        } else if sw_status == "no_longer_reported" {
+            summary.push("Standing water was not reported in the later observation.");
+        } else if sw_status == "persistent" {
+            summary.push("Standing water was reported in both observations.");
+        }
+        if stage_changed {
+            summary.push("The recorded observation crop stage changed between the two records.");
+        }
+        if inp.earlier_symptoms.len() == 0 && inp.later_symptoms.len() == 0 {
+            missing_information.push(MissingItem { code: "symptoms_not_recorded_either", provenance: "missing" });
+        } else if inp.later_symptoms.len() == 0 && inp.earlier_symptoms.len() > 0 {
+            missing_information.push(MissingItem { code: "symptom_checklist_empty_latest", provenance: "missing" });
+        } else if inp.earlier_symptoms.len() == 0 && inp.later_symptoms.len() > 0 {
+            missing_information.push(MissingItem { code: "symptom_checklist_empty_earlier", provenance: "missing" });
+        }
+        if !inp.earlier_soil_test && !inp.later_soil_test {
+            missing_information.push(MissingItem { code: "soil_test_not_recorded_either", provenance: "missing" });
+        } else if !inp.later_soil_test {
+            missing_information.push(MissingItem { code: "soil_test_not_recorded_later", provenance: "missing" });
+        } else if !inp.earlier_soil_test {
+            missing_information.push(MissingItem { code: "soil_test_not_recorded_earlier", provenance: "missing" });
+        }
+        cautions.push("Comparison shows reported differences between two records only; it does not establish cause, treatment effect, or crop-wide status.");
+    } else {
+        cautions.push("Records are not compatible enough for a meaningful comparison.");
+    }
+
+    CompareResult {
+        valid: true,
+        engine_version: "vyora-bihar-maize-v1",
+        meaningful: meaningful,
+        not_meaningful_reason: reason.clone(),
+        earlier_id: inp.earlier_id.clone(),
+        later_id: inp.later_id.clone(),
+        symptom_changes: symptom_changes,
+        standing_water_status: sw_status,
+        soil_test_status: soil_status,
+        crop_stage_changed: stage_changed,
+        summary: summary,
+        missing_information: missing_information,
+        cautions: cautions
+    }
+}
+
+@derive(std.Json)
+pub struct EvolutionInput {
+    pub mode: str
+    pub has_previous: bool
+    pub previous_assessment_id: str
+    pub current_assessment_id: str
+    pub previous_version: u64
+    pub current_version: u64
+    pub previous_engine_version: str
+    pub current_engine_version: str
+    pub previous_primary_hypothesis: str
+    pub current_primary_hypothesis: str
+    pub previous_hypotheses: Vec<str>
+    pub current_hypotheses: Vec<str>
+    pub previous_evidence: Vec<str>
+    pub current_evidence: Vec<str>
+    pub previous_missing: Vec<str>
+    pub current_missing: Vec<str>
+    pub previous_recommendations: Vec<str>
+    pub current_recommendations: Vec<str>
+}
+
+@derive(std.Json)
+pub struct EvolutionResult {
+    pub valid: bool
+    pub engine_version: str
+    pub meaningful: bool
+    pub not_meaningful_reason: str
+    pub previous_assessment_id: str
+    pub current_assessment_id: str
+    pub previous_version: u64
+    pub current_version: u64
+    pub hypothesis_changes: Vec<ItemChange>
+    pub evidence_changes: Vec<ItemChange>
+    pub missing_information_changes: Vec<ItemChange>
+    pub recommendation_changes: Vec<ItemChange>
+    pub engine_version_changed: bool
+    pub primary_hypothesis_changed: bool
+    pub summary: Vec<str>
+    pub cautions: Vec<str>
+}
+
+pub fn diff_items(previous: Vec<str>, current: Vec<str>, provenance: str) -> Vec<ItemChange> {
+    let out: Vec<ItemChange> = Vec.new();
+    for p in previous {
+        let status = if current.contains(p) { "persistent" } else { "no_longer_reported" };
+        out.push(ItemChange { item: p.clone(), status: status, provenance: provenance.clone() });
+    }
+    for c in current {
+        if !previous.contains(c) {
+            out.push(ItemChange { item: c.clone(), status: "new", provenance: provenance.clone() });
+        }
+    }
+    out
+}
+
+pub fn evolve_assessment(inp: EvolutionInput) -> EvolutionResult {
+    let meaningful = inp.has_previous && inp.previous_assessment_id.len() > 0 && inp.current_assessment_id.len() > 0 && inp.previous_assessment_id != inp.current_assessment_id;
+    let reason = if !inp.has_previous || inp.previous_assessment_id.len() == 0 {
+        "No earlier assessment version exists for this observation."
+    } else if inp.previous_assessment_id == inp.current_assessment_id {
+        "Choose a later assessment version to compare against its previous version."
+    } else {
+        ""
+    };
+    let hypotheses: Vec<ItemChange> = if meaningful { diff_items(inp.previous_hypotheses, inp.current_hypotheses, "inferred") } else { Vec.new() };
+    let evidence: Vec<ItemChange> = if meaningful { diff_items(inp.previous_evidence, inp.current_evidence, "observed") } else { Vec.new() };
+    let missing: Vec<ItemChange> = if meaningful { diff_items(inp.previous_missing, inp.current_missing, "missing") } else { Vec.new() };
+    let recommendations: Vec<ItemChange> = if meaningful { diff_items(inp.previous_recommendations, inp.current_recommendations, "inferred") } else { Vec.new() };
+    let engine_changed = inp.previous_engine_version != inp.current_engine_version;
+    let primary_changed = inp.previous_primary_hypothesis != inp.current_primary_hypothesis;
+    let summary: Vec<str> = Vec.new();
+    let cautions: Vec<str> = Vec.new();
+    if meaningful {
+        if primary_changed {
+            summary.push("The primary ranked hypothesis differs between the previous and selected assessment versions.");
+        } else {
+            summary.push("The primary ranked hypothesis is unchanged between the two versions.");
+        }
+        if engine_changed {
+            summary.push("The Blood engine version changed between the two assessments.");
+        }
+        if inp.current_engine_version == "vyora-bihar-maize-v1" {
+            cautions.push("Both versions are deterministic rule rankings from Blood; they are not diagnoses or calibrated probabilities.");
+        }
+        cautions.push("An item not reported in the later version means the engine did not list it there, not that the underlying condition is proven absent.");
+    } else {
+        cautions.push("Historical assessment versions are preserved; no earlier version is available for this selection.");
+    }
+    EvolutionResult {
+        valid: true,
+        engine_version: "vyora-bihar-maize-v1",
+        meaningful: meaningful,
+        not_meaningful_reason: reason.clone(),
+        previous_assessment_id: inp.previous_assessment_id.clone(),
+        current_assessment_id: inp.current_assessment_id.clone(),
+        previous_version: inp.previous_version,
+        current_version: inp.current_version,
+        hypothesis_changes: hypotheses,
+        evidence_changes: evidence,
+        missing_information_changes: missing,
+        recommendation_changes: recommendations,
+        engine_version_changed: engine_changed,
+        primary_hypothesis_changed: primary_changed,
+        summary: summary,
+        cautions: cautions
+    }
+}
+
+@derive(std.Json)
+pub struct IntelligenceInput {
+    pub mode: str
+    pub field_id: str
+    pub observation_count: u64
+    pub assessment_count: u64
+    pub latest_observation_id: str
+    pub latest_observation_at: str
+    pub previous_observation_id: str
+    pub latest_stage: str
+    pub previous_stage: str
+    pub latest_symptoms: Vec<str>
+    pub previous_symptoms: Vec<str>
+    pub latest_standing_water: bool
+    pub previous_standing_water: bool
+    pub has_previous_observation: bool
+    pub interventions_count: u64
+    pub pending_follow_ups: u64
+    pub overdue_follow_ups: u64
+    pub has_sowing_date: bool
+    pub has_stage_record: bool
+    pub has_harvest_date: bool
+    pub has_soil_description: bool
+    pub has_soil_lab: bool
+    pub observations_with_assessment: u64
+    pub latest_assessment_version: u64
+}
+
+@derive(std.Json)
+pub struct IntelligenceResult {
+    pub valid: bool
+    pub engine_version: str
+    pub changes: Vec<ChangeItem>
+    pub missing_information: Vec<MissingItem>
+    pub cautions: Vec<str>
+}
+
+pub fn summarize_field(inp: IntelligenceInput) -> IntelligenceResult {
+    let changes: Vec<ChangeItem> = Vec.new();
+    let missing: Vec<MissingItem> = Vec.new();
+    let cautions: Vec<str> = Vec.new();
+    if inp.observation_count == 0 {
+        changes.push(ChangeItem { code: "no_observations", detail: "No field observations have been recorded yet." });
+        missing.push(MissingItem { code: "observations", provenance: "missing" });
+    } else if !inp.has_previous_observation {
+        changes.push(ChangeItem { code: "first_observation", detail: "First field observation recorded; no earlier observation is available to compare." });
+        missing.push(MissingItem { code: "previous_observation", provenance: "missing" });
+    } else {
+        let added: u64 = 0;
+        let dropped: u64 = 0;
+        for s in inp.previous_symptoms {
+            if !inp.latest_symptoms.contains(s) {
+                dropped += 1;
+            }
+        }
+        for s in inp.latest_symptoms {
+            if !inp.previous_symptoms.contains(s) {
+                added += 1;
+            }
+        }
+        if added > 0 {
+            changes.push(ChangeItem { code: "new_symptoms", detail: "New symptom(s) reported in the latest observation: $added." });
+        }
+        if dropped > 0 {
+            changes.push(ChangeItem { code: "symptoms_no_longer_reported", detail: "Previously reported symptom(s) not reported in the latest observation: $dropped." });
+        }
+        if added == 0 && dropped == 0 {
+            changes.push(ChangeItem { code: "symptoms_unchanged", detail: "The reported symptom checklist did not change between the latest two observations." });
+        }
+        if !inp.previous_standing_water && inp.latest_standing_water {
+            changes.push(ChangeItem { code: "standing_water_appeared", detail: "Standing water was newly reported in the latest observation." });
+        } else if inp.previous_standing_water && !inp.latest_standing_water {
+            changes.push(ChangeItem { code: "standing_water_no_longer_reported", detail: "Standing water was not reported in the latest observation." });
+        } else if inp.latest_standing_water {
+            changes.push(ChangeItem { code: "standing_water_persistent", detail: "Standing water was reported in both latest observations." });
+        }
+        if inp.latest_stage != inp.previous_stage {
+            changes.push(ChangeItem { code: "observation_stage_changed", detail: "The crop stage recorded on the observation changed between the latest two observations." });
+        }
+    }
+    if inp.interventions_count > 0 {
+        changes.push(ChangeItem { code: "interventions_recorded", detail: "Farmer-recorded field interventions are present: ${inp.interventions_count}." });
+    }
+    if inp.pending_follow_ups > 0 {
+        changes.push(ChangeItem { code: "follow_ups_pending", detail: "Follow-ups are still pending: ${inp.pending_follow_ups}." });
+    }
+    if inp.overdue_follow_ups > 0 {
+        changes.push(ChangeItem { code: "follow_ups_overdue", detail: "Pending follow-ups past their due date: ${inp.overdue_follow_ups}." });
+    }
+    if inp.assessment_count > 0 {
+        changes.push(ChangeItem { code: "assessments_recorded", detail: "Blood assessments recorded for this field: ${inp.assessment_count}." });
+    }
+    if inp.latest_assessment_version > 1 {
+        changes.push(ChangeItem { code: "assessment_updated", detail: "The latest observation has multiple assessment versions; earlier versions remain preserved." });
+    }
+    if !inp.has_sowing_date {
+        missing.push(MissingItem { code: "sowing_date", provenance: "missing" });
+    }
+    if !inp.has_stage_record {
+        missing.push(MissingItem { code: "crop_stage_record", provenance: "missing" });
+    }
+    if !inp.has_harvest_date {
+        missing.push(MissingItem { code: "harvest_date", provenance: "missing" });
+    }
+    if !inp.has_soil_description {
+        missing.push(MissingItem { code: "soil_description", provenance: "missing" });
+    }
+    if !inp.has_soil_lab {
+        missing.push(MissingItem { code: "soil_lab", provenance: "missing" });
+    }
+    if inp.observation_count > 0 && inp.assessment_count == 0 {
+        missing.push(MissingItem { code: "assessment", provenance: "missing" });
+    }
+    if inp.observations_with_assessment < inp.observation_count {
+        missing.push(MissingItem { code: "assessment_not_recorded_for_every_observation", provenance: "missing" });
+    }
+    cautions.push("This summary aggregates real records deterministically. Timing and co-occurrence do not establish that an intervention caused a change.");
+    cautions.push("Full plant and root physiology is not measured by these records; missing information is listed explicitly rather than inferred.");
+    IntelligenceResult {
+        valid: true,
+        engine_version: "vyora-bihar-maize-v1",
+        changes: changes,
+        missing_information: missing,
+        cautions: cautions
+    }
+}
+
+test "vyora domain core observation assessment waterlogged" {
+    let obs = FieldObservation {
+        field_id: "field-bihar-01",
+        stage: "V6 vegetative",
+        symptoms: "stunted growth and yellow leaves",
+        standing_water: true,
+        leaf_discoloration: "yellow",
+        soil_condition: "waterlogged clay-loam",
+        observation_type: "scout",
+        soil_description: "Alluvial loam",
+        soil_description_source: "Farmer-reported",
+        soil_lab_available: false,
+        soil_lab_summary: "",
+        photo_count: 0,
+        soil_test_available: false,
+        soil_test_notes: "",
+        standing_water_hours: 24
+    };
+    let res = assess_observation(obs);
+    assert(res.valid);
+    assert(res.epistemic_class == "observed_and_farmer_reported");
+    assert(res.primary_hypothesis.contains("Waterlogging"));
+    assert(res.engine_version == "vyora-bihar-maize-v1");
+    assert(res.hypotheses.len() == 2);
+    assert(res.root_zone_layers.len() == 4);
+}
+
+test "vyora domain core invalid observation" {
+    let obs = FieldObservation {
+        field_id: "field-bihar-02",
+        stage: "",
+        symptoms: "",
+        standing_water: false,
+        leaf_discoloration: "",
+        soil_condition: "",
+        observation_type: "scout",
+        soil_description: "",
+        soil_description_source: "",
+        soil_lab_available: false,
+        soil_lab_summary: "",
+        photo_count: 0,
+        soil_test_available: false,
+        soil_test_notes: "",
+        standing_water_hours: 0
+    };
+    let res = assess_observation(obs);
+    assert(!res.valid);
+    assert(res.epistemic_class == "invalid");
+    assert(res.error.contains("invalid_observation"));
+}
+
+pub fn invalid_compare(reason: str) -> CompareResult {
+    CompareResult {
+        valid: false,
+        engine_version: "vyora-bihar-maize-v1",
+        meaningful: false,
+        not_meaningful_reason: reason.clone(),
+        earlier_id: "",
+        later_id: "",
+        symptom_changes: [],
+        standing_water_status: "",
+        soil_test_status: "",
+        crop_stage_changed: false,
+        summary: [],
+        missing_information: [],
+        cautions: []
+    }
+}
+
+pub fn invalid_evolution(reason: str) -> EvolutionResult {
+    EvolutionResult {
+        valid: false,
+        engine_version: "vyora-bihar-maize-v1",
+        meaningful: false,
+        not_meaningful_reason: reason.clone(),
+        previous_assessment_id: "",
+        current_assessment_id: "",
+        previous_version: 0,
+        current_version: 0,
+        hypothesis_changes: [],
+        evidence_changes: [],
+        missing_information_changes: [],
+        recommendation_changes: [],
+        engine_version_changed: false,
+        primary_hypothesis_changed: false,
+        summary: [],
+        cautions: []
+    }
+}
+
+pub fn invalid_intelligence(reason: str) -> IntelligenceResult {
+    IntelligenceResult {
+        valid: false,
+        engine_version: "vyora-bihar-maize-v1",
+        changes: [],
+        missing_information: [],
+        cautions: [reason.clone()]
+    }
+}
+
+pub fn invalid_assessment(reason: str) -> AssessmentResult {
+    AssessmentResult {
+        valid: false,
+        engine_version: "vyora-bihar-maize-v1",
+        epistemic_class: "invalid_json",
+        primary_hypothesis: "",
+        supporting_evidence: "",
+        contradicting_evidence: "",
+        missing_evidence: "failed to decode FieldObservation json",
+        recommendation: "Ensure request payload is valid FieldObservation JSON.",
+        hypotheses: [],
+        evidence: [],
+        missing_information: ["valid observation payload"],
+        recommendations: ["Ensure request payload is valid FieldObservation JSON."],
+        root_zone_layers: [],
+        error: reason.clone()
+    }
+}
+
+test "vyora longitudinal compare labels new persistent and no-longer-reported symptoms" {
+    let inp = CompareInput {
+        mode: "compare",
+        same_field: true,
+        earlier_id: "obs-1",
+        later_id: "obs-2",
+        earlier_recorded_at: "2026-06-20T08:00:00Z",
+        later_recorded_at: "2026-06-24T08:00:00Z",
+        earlier_stage: "V4_V6",
+        later_stage: "V8_V12",
+        earlier_symptoms: ["lower_leaf_yellowing", "patchy_stunting"],
+        later_symptoms: ["lower_leaf_yellowing", "wilting_wet_soil"],
+        earlier_standing_water: true,
+        later_standing_water: false,
+        earlier_soil_test: false,
+        later_soil_test: false
+    };
+    let res = compare_observations(inp);
+    assert(res.valid);
+    assert(res.meaningful);
+    assert(res.symptom_changes.len() == 3);
+    let new_count: u64 = 0;
+    let persistent_count: u64 = 0;
+    let dropped_count: u64 = 0;
+    for c in res.symptom_changes {
+        if c.status == "new" { new_count += 1; }
+        if c.status == "persistent" { persistent_count += 1; }
+        if c.status == "no_longer_reported" { dropped_count += 1; }
+    }
+    assert(new_count == 1);
+    assert(persistent_count == 1);
+    assert(dropped_count == 1);
+    assert(res.standing_water_status == "no_longer_reported");
+    assert(res.crop_stage_changed);
+    assert(res.cautions.len() > 0);
+}
+
+test "vyora longitudinal compare marks different fields as not meaningful" {
+    let inp = CompareInput {
+        mode: "compare",
+        same_field: false,
+        earlier_id: "obs-1",
+        later_id: "obs-2",
+        earlier_recorded_at: "",
+        later_recorded_at: "",
+        earlier_stage: "V4_V6",
+        later_stage: "V4_V6",
+        earlier_symptoms: ["lower_leaf_yellowing"],
+        later_symptoms: [],
+        earlier_standing_water: false,
+        later_standing_water: false,
+        earlier_soil_test: false,
+        later_soil_test: false
+    };
+    let res = compare_observations(inp);
+    assert(res.valid);
+    assert(!res.meaningful);
+    assert(res.not_meaningful_reason.contains("different fields"));
+    assert(res.symptom_changes.len() == 0);
+}
+
+test "vyora assessment evolution preserves version metadata and diff statuses" {
+    let inp = EvolutionInput {
+        mode: "evolution",
+        has_previous: true,
+        previous_assessment_id: "a-1",
+        current_assessment_id: "a-2",
+        previous_version: 1,
+        current_version: 2,
+        previous_engine_version: "vyora-bihar-maize-v1",
+        current_engine_version: "vyora-bihar-maize-v1",
+        previous_primary_hypothesis: "Waterlogging",
+        current_primary_hypothesis: "Possible nitrogen deficiency",
+        previous_hypotheses: ["Waterlogging", "Old hypothesis"],
+        current_hypotheses: ["Possible nitrogen deficiency", "Waterlogging"],
+        previous_evidence: ["Yellow leaves"],
+        current_evidence: ["Yellow leaves", "No standing water"],
+        previous_missing: ["Root inspection"],
+        current_missing: ["Root inspection", "Soil nitrate test"],
+        previous_recommendations: ["Check drainage"],
+        current_recommendations: ["Check nitrogen"]
+    };
+    let res = evolve_assessment(inp);
+    assert(res.valid);
+    assert(res.meaningful);
+    assert(res.primary_hypothesis_changed);
+    assert(!res.engine_version_changed);
+    assert(res.hypothesis_changes.len() == 3);
+    assert(res.evidence_changes.len() == 2);
+    assert(res.missing_information_changes.len() == 2);
+}
+
+test "vyora field intelligence deterministic summary flags changes and missing records" {
+    let inp = IntelligenceInput {
+        mode: "intelligence",
+        field_id: "field-1",
+        observation_count: 2,
+        assessment_count: 1,
+        latest_observation_id: "obs-2",
+        latest_observation_at: "2026-06-24T08:00:00Z",
+        previous_observation_id: "obs-1",
+        latest_stage: "V8_V12",
+        previous_stage: "V4_V6",
+        latest_symptoms: ["lower_leaf_yellowing", "wilting_wet_soil"],
+        previous_symptoms: ["lower_leaf_yellowing", "patchy_stunting"],
+        latest_standing_water: false,
+        previous_standing_water: true,
+        has_previous_observation: true,
+        interventions_count: 1,
+        pending_follow_ups: 2,
+        overdue_follow_ups: 1,
+        has_sowing_date: true,
+        has_stage_record: false,
+        has_harvest_date: false,
+        has_soil_description: true,
+        has_soil_lab: false,
+        observations_with_assessment: 1,
+        latest_assessment_version: 2
+    };
+    let res = summarize_field(inp);
+    assert(res.valid);
+    assert(res.changes.len() >= 5);
+    let has_missing_stage = false;
+    for m in res.missing_information {
+        if m.code == "crop_stage_record" {
+            has_missing_stage = true;
+            assert(m.provenance == "missing");
+        }
+    }
+    assert(has_missing_stage);
+    assert(res.cautions.len() == 2);
+}
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let input_bytes = std.sys.Stdio.read_all_bytes(std.u64.MAX)?;
+        let input_str = input_bytes.to_str()?;
+        let trimmed = input_str.trim();
+        if trimmed.len() == 0 {
+            let def_obs = FieldObservation {
+                field_id: "default",
+                stage: "V6 vegetative",
+                symptoms: "yellow leaves",
+                standing_water: true,
+                leaf_discoloration: "yellow",
+                soil_condition: "standing water",
+                observation_type: "scout",
+                soil_description: "Alluvial loam",
+                soil_description_source: "Farmer-reported",
+                soil_lab_available: false,
+                soil_lab_summary: "",
+                photo_count: 0,
+                soil_test_available: false,
+                soil_test_notes: "",
+                standing_water_hours: 24
+            };
+            let res = assess_observation(def_obs);
+            let encoded = std.json.encode(res);
+            std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+            return 0;
+        }
+
+        let json_bytes = std.bytes.of_str(trimmed);
+        let cursor = std.json.Cursor.new(json_bytes.view_of());
+        let mode = cursor.opt_str("mode") catch { std.json.Bad { .. } => .None } ?? "assess";
+
+        if mode == "compare" {
+            let inp = std.json.decode<CompareInput>(trimmed) catch {
+                _ => {
+                    let err_res = invalid_compare("invalid_json: failed to decode CompareInput json");
+                    let encoded = std.json.encode(err_res);
+                    std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+                    return 0;
+                }
+            };
+            let result = compare_observations(inp);
+            let encoded = std.json.encode(result);
+            std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+            return 0;
+        }
+        if mode == "evolution" {
+            let inp = std.json.decode<EvolutionInput>(trimmed) catch {
+                _ => {
+                    let err_res = invalid_evolution("invalid_json: failed to decode EvolutionInput json");
+                    let encoded = std.json.encode(err_res);
+                    std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+                    return 0;
+                }
+            };
+            let result = evolve_assessment(inp);
+            let encoded = std.json.encode(result);
+            std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+            return 0;
+        }
+        if mode == "intelligence" {
+            let inp = std.json.decode<IntelligenceInput>(trimmed) catch {
+                _ => {
+                    let err_res = invalid_intelligence("invalid_json: failed to decode IntelligenceInput json");
+                    let encoded = std.json.encode(err_res);
+                    std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+                    return 0;
+                }
+            };
+            let result = summarize_field(inp);
+            let encoded = std.json.encode(result);
+            std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+            return 0;
+        }
+
+        let obs = std.json.decode<FieldObservation>(trimmed) catch {
+            _ => {
+                let err_res = invalid_assessment("invalid_json: failed to decode FieldObservation json");
+                let encoded = std.json.encode(err_res);
+                std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+                return 0;
+            }
+        };
+
+        let res = assess_observation(obs);
+        let encoded = std.json.encode(res);
+        std.sys.Stdio.write_out(std.bytes.of_str(encoded).view_of())?;
+        0
     }
 }

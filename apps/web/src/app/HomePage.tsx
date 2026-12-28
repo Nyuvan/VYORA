@@ -250,9 +250,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               Walk the sample plot <em>in your browser.</em>
             </h2>
             <p className="vy-demo-band-text">
-              A seeded Bihar maize field, one recorded scout visit with yellowing and standing
-              water, and a deterministic assessment that keeps its uncertainty on screen. Add a
-              field, log an observation, refresh the page — it stays on your device.
+              A Bihar maize workspace backed by the VYORA API and the deterministic Blood engine.
+              Create a farm and field, log an observation with private field photographs, and
+              review the assessment — it persists on the server across sessions.
             </p>
             <div className="vy-hero-cta-row">
               <button type="button" className="vy-btn vy-btn-cta" onClick={() => onNavigate('demo')}>
@@ -260,7 +260,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </button>
               <p className="vy-scroll-cue vy-scroll-cue-light">
                 <span className="vy-scroll-cue-line" aria-hidden="true" />
-                No account · stored locally
+                Sign in · stored on server
               </p>
             </div>
           </div>

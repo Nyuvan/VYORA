@@ -1,0 +1,34 @@
+# Render Blueprint for the VYORA API + real Blood runtime.
+# Repository root is the Docker build context (no rootDir override).
+services:
+  - type: web
+    name: vyora-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: node services/api/server.mjs
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: BLOOD_BIN
+        value: /opt/blood/blood
+      - key: VYORA_AUTH_MODE
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: field-photos
+      - key: VYORA_CORS_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

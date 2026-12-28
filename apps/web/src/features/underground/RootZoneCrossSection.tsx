@@ -4,6 +4,7 @@ import type {
   FieldObservation,
   RootZoneLayer,
 } from '../../domain/models';
+import { L, tagLabel, translateBloodText, useLanguage } from '../../i18n';
 
 interface RootZoneCrossSectionProps {
   observation: FieldObservation;
@@ -31,8 +32,10 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
   observation,
   layers,
 }) => {
+  const { language } = useLanguage();
   const [selectedLayerId, setSelectedLayerId] = useState<RootZoneLayer['id']>('topsoil');
   const activeLayer = layers.find((layer) => layer.id === selectedLayerId) ?? layers[0];
+  const t = (value: string) => translateBloodText(value, language);
 
   const hasLowerYellowing = observation.symptoms.includes('lower_leaf_yellowing');
   const hasUpperBanding = observation.symptoms.includes('upper_leaf_banding');
@@ -55,12 +58,14 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
       <div className="vyora-panel-header">
         <div>
           <h2 id="vyora-underground-heading" className="vyora-heading-sm">
-            Root-Zone Cross-Section
+            {L(language, 'Root-zone cross-section', 'जड़-क्षेत्र का चित्र')}
           </h2>
           <p className="vyora-muted-text">
-            Select a stratum below or in the diagram to inspect what is{' '}
-            <strong>Measured</strong>, <strong>Inferred</strong>, or{' '}
-            <strong>Illustrative</strong>.
+            {L(
+              language,
+              'Select a layer below or in the diagram to inspect what is Measured, Inferred, or Illustrative.',
+              'नीचे या चित्र में किसी परत को चुनकर देखें कि क्या मापा गया, अनुमानित है, या केवल उदाहरण है।',
+            )}
           </p>
         </div>
       </div>
@@ -71,9 +76,12 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
             viewBox="0 0 360 320"
             className="vyora-underground-svg"
             role="img"
-            aria-label="Interactive maize canopy and root-zone soil cross-section distinguishing surface observations from illustrative underground roots"
+            aria-label={L(
+              language,
+              'Interactive maize canopy and root-zone soil cross-section distinguishing surface observations from illustrative underground roots',
+              'मक्का के पौधे और जड़-क्षेत्र की मिट्टी का चित्र, जिसमें सतह के अवलोकन और उदाहरण के जड़ें अलग दिखाई गई हैं',
+            )}
           >
-            {/* Sky / Canopy zone */}
             <rect
               x="0"
               y="0"
@@ -84,19 +92,12 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
               strokeWidth="2"
               tabIndex={0}
               role="button"
-              aria-label="Inspect Above-ground Canopy and Whorl (Observed)"
+              aria-label={L(language, 'Inspect Above-ground Canopy and Whorl (Observed)', 'ऊपर का पौधा और भीतरी पत्तियाँ देखें (देखा गया)')}
               onClick={() => setSelectedLayerId('canopy')}
               onKeyDown={(e) => handleZoneKeyDown(e, 'canopy')}
               style={{ cursor: 'pointer' }}
             />
-            {/* Maize stalk and leaves */}
-            <path
-              d="M176 108 L176 34"
-              stroke="#1f4d2e"
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            {/* Lower leaves (amber tint if lower yellowing reported) */}
+            <path d="M176 108 L176 34" stroke="#1f4d2e" strokeWidth="6" strokeLinecap="round" />
             <path
               d="M176 86 C150 76, 125 84, 108 94"
               fill="none"
@@ -111,7 +112,6 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
               strokeWidth="5"
               strokeLinecap="round"
             />
-            {/* Upper whorl leaves */}
             <path
               d="M176 54 C156 38, 134 40, 122 50"
               fill="none"
@@ -127,10 +127,9 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
               strokeLinecap="round"
             />
             <text x="12" y="22" fontSize="11" fontWeight="600" fill="#182a1e">
-              Canopy · Observed / Reported
+              {L(language, 'Canopy · Observed / Reported', 'ऊपरी पौधा · देखा / बताया')}
             </text>
 
-            {/* Surface & Drainage zone 0-5cm */}
             <rect
               x="0"
               y="108"
@@ -148,7 +147,7 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
               strokeWidth="2"
               tabIndex={0}
               role="button"
-              aria-label="Inspect Soil Surface and Drainage Interface (Farmer-reported)"
+              aria-label={L(language, 'Inspect Soil Surface and Drainage Interface (Farmer-reported)', 'मिट्टी की सतह और निकासी देखें (किसान द्वारा बताया)')}
               onClick={() => setSelectedLayerId('surface')}
               onKeyDown={(e) => handleZoneKeyDown(e, 'surface')}
               style={{ cursor: 'pointer' }}
@@ -163,10 +162,12 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
               />
             )}
             <text x="12" y="130" fontSize="11" fontWeight="600" fill="#fdfbf5">
-              0–5 cm Surface · {observation.standingWater ? 'Standing water reported' : 'Farmer-reported'}
+              0–5 cm {L(language, 'Surface', 'सतह')} ·{' '}
+              {observation.standingWater
+                ? L(language, 'Standing water reported', 'खड़ा पानी बताया गया')
+                : L(language, 'Farmer-reported', 'किसान द्वारा बताया')}
             </text>
 
-            {/* Topsoil / Primary Root Zone 5-25cm */}
             <rect
               x="0"
               y="142"
@@ -177,12 +178,11 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
               strokeWidth="2"
               tabIndex={0}
               role="button"
-              aria-label="Inspect Primary Root and Rhizosphere Zone 5 to 25 cm"
+              aria-label={L(language, 'Inspect Primary Root and Rhizosphere Zone 5 to 25 cm', 'मुख्य जड़ और जड़-क्षेत्र 5 से 25 सेमी देखें')}
               onClick={() => setSelectedLayerId('topsoil')}
               onKeyDown={(e) => handleZoneKeyDown(e, 'topsoil')}
               style={{ cursor: 'pointer' }}
             />
-            {/* Subsoil 25-60cm */}
             <rect
               x="0"
               y="228"
@@ -193,13 +193,12 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
               strokeWidth="2"
               tabIndex={0}
               role="button"
-              aria-label="Inspect Subsurface Profile 25 to 60 cm (Illustrative)"
+              aria-label={L(language, 'Inspect Subsurface Profile 25 to 60 cm (Illustrative)', 'नीचे की मिट्टी की परत 25 से 60 सेमी देखें (उदाहरण)')}
               onClick={() => setSelectedLayerId('subsoil')}
               onKeyDown={(e) => handleZoneKeyDown(e, 'subsoil')}
               style={{ cursor: 'pointer' }}
             />
 
-            {/* Illustrative Maize Roots (dashed to communicate illustrative schematic) */}
             <g
               fill="none"
               stroke="#d9cbb1"
@@ -215,17 +214,19 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
             </g>
 
             <text x="12" y="162" fontSize="11" fontWeight="600" fill="#f7f1e3">
-              5–25 cm Root Zone ·{' '}
-              {observation.soilTestAvailable ? 'Measured test noted' : 'Inferred / Unmeasured'}
+              5–25 cm {L(language, 'Root Zone', 'जड़ क्षेत्र')} ·{' '}
+              {observation.soilTestAvailable
+                ? L(language, 'Measured test noted', 'मापी गई जाँच दर्ज')
+                : L(language, 'Inferred / Unmeasured', 'अनुमानित / मापी नहीं गई')}
             </text>
             <text x="12" y="248" fontSize="11" fontWeight="600" fill="#e6dcc8">
-              25–60 cm Subsoil · Illustrative root schematic
+              25–60 cm {L(language, 'Subsoil · Illustrative root schematic', 'नीची परत · जड़ों का उदाहरण चित्र')}
             </text>
           </svg>
         </div>
 
         <div className="vyora-underground-details">
-          <div className="vyora-layer-tabs" role="tablist" aria-label="Soil and plant strata">
+          <div className="vyora-layer-tabs" role="tablist" aria-label={L(language, 'Soil and plant strata', 'मिट्टी और पौधे की परतें')}>
             {layers.map((layer) => (
               <button
                 key={layer.id}
@@ -235,22 +236,23 @@ export const RootZoneCrossSection: React.FC<RootZoneCrossSectionProps> = ({
                 className={`vyora-layer-tab ${layer.id === activeLayer.id ? 'is-active' : ''}`}
                 onClick={() => setSelectedLayerId(layer.id)}
               >
-                <span>{layer.depthLabel}</span>
-                <span className={tagClassName(layer.tag)}>{layer.tag}</span>
+                <span>{t(layer.depthLabel)}</span>
+                <span className={tagClassName(layer.tag)}>{tagLabel(layer.tag, language)}</span>
               </button>
             ))}
           </div>
 
           <div className="vyora-layer-inspector" role="tabpanel">
             <div className="vyora-badge-group">
-              <span className={tagClassName(activeLayer.tag)}>{activeLayer.tag}</span>
-              <span className="vyora-badge vyora-badge-neutral">{activeLayer.depthLabel}</span>
+              <span className={tagClassName(activeLayer.tag)}>{tagLabel(activeLayer.tag, language)}</span>
+              <span className="vyora-badge vyora-badge-neutral">{t(activeLayer.depthLabel)}</span>
             </div>
-            <h3 className="vyora-heading-xs">{activeLayer.label}</h3>
-            <p className="vyora-layer-headline">{activeLayer.headline}</p>
-            <p>{activeLayer.detail}</p>
+            <h3 className="vyora-heading-xs">{t(activeLayer.label)}</h3>
+            <p className="vyora-layer-headline">{t(activeLayer.headline)}</p>
+            <p>{t(activeLayer.detail)}</p>
             <p className="vyora-alert vyora-alert-warn" role="note">
-              <strong>Epistemic boundary:</strong> {activeLayer.epistemicWarning}
+              <strong>{L(language, 'Epistemic boundary:', 'प्रमाण की सीमा:')}</strong>{' '}
+              {t(activeLayer.epistemicWarning)}
             </p>
           </div>
         </div>

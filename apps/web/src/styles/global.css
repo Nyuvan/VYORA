@@ -671,3 +671,28 @@ svg {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ── Language toggle ─────────────────────────────────────────────── */
+
+.vy-lang-toggle {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: var(--r-xs, 4px);
+  color: inherit;
+  background: transparent;
+  opacity: 0.82;
+  transition: opacity 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.vy-lang-toggle:hover {
+  opacity: 1;
+  background: rgba(16, 31, 24, 0.07);
+}
+
+.vy-header.is-on-dark:not(.is-scrolled) .vy-lang-toggle:hover {
+  background: rgba(242, 235, 217, 0.1);
+}

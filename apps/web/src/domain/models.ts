@@ -41,7 +41,8 @@ export interface FarmRecord {
   id: string;
   name: string;
   district: string;
-  state: 'Bihar';
+  state: string;
+  areaHectares?: number | null;
   isSample: boolean;
   createdAt: string;
 }
@@ -50,9 +51,12 @@ export interface FieldRecord {
   id: string;
   farmId: string;
   name: string;
-  crop: 'Maize';
+  crop: string;
   season: 'Kharif' | 'Rabi' | 'Spring';
   areaHectares: number;
+  areaValue?: number;
+  areaUnit?: 'hectare' | 'acre';
+  sowingDate?: string | null;
   soilDescription: string;
   soilDescriptionSource: 'Farmer-reported' | 'Measured';
   soilLabAvailable: boolean;
@@ -113,7 +117,7 @@ export interface AssessmentHypothesis {
 export interface FieldAssessment {
   observationId: string;
   generatedAt: string;
-  engineMode: 'Deterministic Bihar Maize Rules v1 (no live AI vision model)';
+  engineMode: string;
   priorityDisclaimer: string;
   prescriptiveGuardrail: string;
   observedAndReported: EvidenceItem[];
@@ -164,6 +168,15 @@ export const SYMPTOM_LABELS: Record<SymptomId, string> = {
   whorl_feeding_frass: 'Ragged whorl leaves or insect frass',
   wilting_wet_soil: 'Wilting or drooping even in wet soil',
   patchy_stunting: 'Uneven stunted patches in field',
+};
+
+export const SYMPTOM_LABELS_HI: Record<SymptomId, string> = {
+  lower_leaf_yellowing: 'नीचे की पुरानी पत्तियों का पीला पड़ना',
+  upper_leaf_banding: 'ऊपर की नई पत्तियों पर हल्की पीली पट्टियाँ',
+  leaf_spots_lesions: 'पत्तियों पर धब्बे, लकीरें या सूखे घाव',
+  whorl_feeding_frass: 'घुंघरू/भीतरी पत्तियों का कटा-फटा होना या कीड़े का मल',
+  wilting_wet_soil: 'गीली मिट्टी में भी पौधा मुरझाना',
+  patchy_stunting: 'खेत में अलग-अलग जगह पौधों का छोटा/कमज़ोर रहना',
 };
 
 export const WATER_CONTEXT_LABELS: Record<WaterContextId, string> = {
