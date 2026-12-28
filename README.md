@@ -2,6 +2,8 @@
 
 **Intelligence beneath the surface.** VYORA is an agricultural intelligence platform for Bihar maize. The React frontend supports self-service onboarding (English/Hindi), farm and field management, field observations with private photographs, Blood assessments, and a persistent field-level Plant Black Box: an append-only chronological timeline, crop lifecycle/stage history, interventions, follow-ups, observation comparison, assessment-version evolution and deterministic field summary. The Blood domain engine owns observation validation, diagnostic rules, evidence/hypothesis ranking, recommendations, assessment versioning, root-zone logic, longitudinal comparison/evolution and field-summary interpretation; the Node API is a thin transport/auth/persistence adapter.
 
+-Deployment link : https://vyora-indol-seven.vercel.app
+
 ## Stack
 - React 18 + TypeScript 5 + Vite 6 frontend (`apps/web`)
 - Inline lightweight i18n (`apps/web/src/i18n`) with farmer-facing English and Hindi; no i18n dependency added
