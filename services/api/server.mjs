@@ -543,8 +543,9 @@ export function createVyoraServer(options = {}) {
       const pathname = url.pathname.replace(/\/+$/, '') || '/';
 
       if (req.method === 'GET' && pathname === '/health') {
+        let health;
         try {
-          await store.healthCheck();
+          health = await store.healthCheck();
         } catch (err) {
           console.error('Health check failed:', err.message);
           sendJson(res, 503, {
@@ -560,7 +561,9 @@ export function createVyoraServer(options = {}) {
           service: 'vyora-api',
           database: store.type === 'postgres' ? 'ok' : 'file',
           storage: storage.type,
-          auth: config.authMode
+          auth: config.authMode,
+          ...(store.type === 'postgres' && health && typeof health === 'object' ? { databaseTls: health } : {}),
+          ...(process.env.RENDER_GIT_COMMIT ? { commit: process.env.RENDER_GIT_COMMIT.slice(0, 7) } : {})
         });
         return;
       }

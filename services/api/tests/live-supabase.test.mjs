@@ -67,13 +67,13 @@ test('live Supabase integration: auth, PostgreSQL persistence, RLS, private stor
     await t.test('health check reports real Postgres, Supabase auth, and Supabase storage', async () => {
       const res = await apiRequest(server.baseUrl, 'GET', '/health');
       assert.equal(res.status, 200);
-      assert.deepEqual(res.json, {
-        ok: true,
-        service: 'vyora-api',
-        database: 'ok',
-        storage: 'supabase',
-        auth: 'supabase'
-      });
+      assert.equal(res.json.ok, true);
+      assert.equal(res.json.service, 'vyora-api');
+      assert.equal(res.json.database, 'ok');
+      assert.equal(res.json.storage, 'supabase');
+      assert.equal(res.json.auth, 'supabase');
+      assert.equal(typeof res.json.databaseTls?.encrypted, 'boolean');
+      assert.equal(typeof res.json.databaseTls?.authorized, 'boolean');
     });
 
     await t.test('authentication rejects missing, malformed, and invalid tokens', async () => {

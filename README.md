@@ -57,6 +57,7 @@ The local `~/.local/blood/blood` is a macOS Mach-O binary and cannot run on Rend
 - runs `npm ci --omit=dev` using the root lockfile (root dependencies include `pg` and `zod`);
 - builds as the unprivileged `node` user and verifies `/opt/blood/blood --version`, `blood check`, `blood test` and a real stdin/stdout `blood run main.blood` assessment against `services/blood-poc`;
 - sets `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=10000`, and starts `node services/api/server.mjs`.
+- copies the Supabase Root 2021 CA from `deploy/supabase-root-2021-ca.pem` into the image at `/opt/supabase/ca.pem`; the Render `DATABASE_URL` should use verified TLS with `sslmode=verify-full&sslrootcert=/opt/supabase/ca.pem` (for Supabase Cloud hosts the API applies these defaults when the CA is present and the query parameters are absent, without overriding explicit `sslmode`/`sslrootcert` values).
 
 ### Render configuration (exact)
 A Render Blueprint is provided in `render.yaml`; you can also enter these values in the Render dashboard:
@@ -77,12 +78,14 @@ Required Render environment variables (names match `services/api/config.mjs` / `
 | `PORT` | `10000` (Render injects `PORT`; app binds to `$HOST:$PORT`) |
 | `BLOOD_BIN` | `/opt/blood/blood` (also set in Dockerfile) |
 | `VYORA_AUTH_MODE` | `supabase` |
-| `DATABASE_URL` | Supabase Cloud PostgreSQL connection string (server-only secret) |
+| `DATABASE_URL` | Supabase Cloud PostgreSQL connection string (server-only secret). Use verified TLS: append `?sslmode=verify-full&sslrootcert=/opt/supabase/ca.pem`; the Docker image copies the Supabase root CA to that path. |
 | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `SUPABASE_ANON_KEY` | Supabase anon / publishable key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key (server-only secret) |
 | `SUPABASE_STORAGE_BUCKET` | `field-photos` (optional; defaults to `field-photos`) |
 | `VYORA_CORS_ORIGINS` | `https://<actual-vercel-production-domain>` plus any explicit custom origins, comma-separated, no trailing slash |
+
+For PostgreSQL-backed deployments, `/health` also returns `databaseTls: { encrypted, authorized }` from the live pooled connection; both must be `true`. The API never disables certificate verification for Supabase Cloud hosts.
 
 Do not set `VYORA_DEV_USER_ID`, `VYORA_STORE_PATH`, `VYORA_UPLOAD_DIR`, `VITE_*` or `BLOOD_VERSION` on Render production. Production config fails closed at startup unless `DATABASE_URL`, `VYORA_AUTH_MODE=supabase`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are present; with those set, `PgStore` and `SupabaseStorage` are used (no FileStore/local-upload/dev-auth fallback).
 
@@ -105,7 +108,7 @@ Vercel build-time environment variables (Production, and Preview only if testing
 Never add `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `VYORA_*`, `BLOOD_BIN`, or any other server secret to Vercel or any `VITE_*` variable; Vite inlines `VITE_*` into the browser bundle. Redeploy after changing any `VITE_*` value because they are baked at build time. A production frontend build without `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` shows a configuration error instead of the workspace.
 
 ### Supabase Cloud requirements
-1. **PostgreSQL:** create the project and obtain a server-only connection string (`DATABASE_URL`; use SSL, e.g. `?sslmode=require`, and Supabase's session pooler if your network only has IPv4). Apply migrations `001`–`005` with the procedure below.
+1. **PostgreSQL:** create the project and obtain a server-only connection string (`DATABASE_URL`; use verified TLS, e.g. `?sslmode=verify-full&sslrootcert=/opt/supabase/ca.pem` in the Render image, and use Supabase's session pooler if your network only has IPv4). Apply migrations `001`–`005` with the procedure below.
 2. **Auth:** enable Email provider with email/password sign-up and **Confirm email**; set the Site URL to the Vercel production origin; add Redirect URLs for `https://<vercel-production-domain>/demo` and each custom domain's `/demo` (the browser sends `redirect_to=${window.location.origin}/demo` for confirmation and recovery). Configure production SMTP plus the Confirm signup and Reset password email templates.
 3. **Storage:** migration `002_photographs_storage.sql` creates/ensures the private `field-photos` bucket (5 MiB limit, JPEG/PNG/WebP) when the `storage` schema exists (Supabase Cloud has it). Do not make the bucket public; the API uploads and signs URLs server-side with the service-role key via owner-scoped routes.
 4. **Keys:** the anon/publishable key is safe for browser Auth and API Auth verification; the service-role key stays only in Render. Never commit either.

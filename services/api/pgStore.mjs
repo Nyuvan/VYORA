@@ -1,6 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 const { Pool } = pg;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Keep SQL DATE columns as YYYY-MM-DD strings instead of timezone-shifting JS Dates.
 pg.types.setTypeParser(1082, (value) => value);
 
@@ -253,10 +257,38 @@ const TIMELINE_FILTERS = {
   follow_ups: ['follow_up_scheduled', 'follow_up_completed', 'follow_up_cancelled']
 };
 
+const REPO_SUPABASE_CA = path.resolve(__dirname, '../../deploy/supabase-root-2021-ca.pem');
+
+function findSupabaseCa() {
+  return [process.env.DATABASE_SSL_ROOT_CERT, '/opt/supabase/ca.pem', REPO_SUPABASE_CA]
+    .filter(Boolean)
+    .find((candidate) => fs.existsSync(candidate));
+}
+
+export function withSupabaseTls(connectionString, caPath = findSupabaseCa()) {
+  let url;
+  try {
+    url = new URL(connectionString);
+  } catch {
+    return connectionString;
+  }
+  const host = url.hostname;
+  const isSupabase = host === 'supabase.co' || host.endsWith('.supabase.co') || host.endsWith('.supabase.com');
+  if (!isSupabase || !caPath) return connectionString;
+  let secured = connectionString;
+  if (!url.searchParams.has('sslmode')) {
+    secured += `${secured.includes('?') ? '&' : '?'}sslmode=verify-full`;
+  }
+  if (!url.searchParams.has('sslrootcert')) {
+    secured += `${secured.includes('?') ? '&' : '?'}sslrootcert=${encodeURIComponent(caPath)}`;
+  }
+  return secured;
+}
+
 export class PgStore {
   constructor(connectionString) {
     this.type = 'postgres';
-    this.pool = new Pool({ connectionString, max: 5, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000 });
+    this.pool = new Pool({ connectionString: withSupabaseTls(connectionString), max: 5, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000 });
     this.pool.on('error', (err) => {
       console.error('PostgreSQL idle client error:', err.message);
     });
@@ -267,8 +299,17 @@ export class PgStore {
   }
 
   async healthCheck() {
-    await this.pool.query('select 1');
-    return true;
+    const client = await this.pool.connect();
+    try {
+      await client.query('select 1');
+      const stream = client.connection && client.connection.stream;
+      return {
+        encrypted: stream?.encrypted === true,
+        authorized: stream?.authorized === true
+      };
+    } finally {
+      client.release();
+    }
   }
 
   async insertEvent(client, { ownerId, fieldId, recordedAt = null, kind, eventType, entityId = null, sourceRecordId = null, provenance = 'farmer_reported', payload = {}, createdAt = null }) {

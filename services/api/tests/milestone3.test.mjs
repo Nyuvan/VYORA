@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createVyoraServer } from '../server.mjs';
 import { FileStore } from '../fileStore.mjs';
 import { ConfigError, PHOTO_MAX_BYTES, resolveConfig } from '../config.mjs';
+import { withSupabaseTls } from '../pgStore.mjs';
 import { LocalFileStorage, StorageError } from '../storage.mjs';
 
 const PNG_1X1 = Buffer.from(
@@ -93,6 +94,19 @@ test('server refuses to start with a production config that uses dev authenticat
     () => createVyoraServer({ ...{ config: { ...config, production: true, authMode: 'dev' } }, store: new FileStore(path.join(os.tmpdir(), `vyora-${process.pid}.json`)) }),
     /VYORA_AUTH_MODE=supabase/
   );
+});
+
+test('Supabase PostgreSQL URLs use verified TLS by default without overriding explicit settings', () => {
+  const ca = '/opt/supabase/ca.pem';
+  const base = 'postgresql://postgres:pw@aws-0-eu-central-1.pooler.supabase.com:5432/postgres';
+  const secured = new URL(withSupabaseTls(base, ca));
+  assert.equal(secured.searchParams.get('sslmode'), 'verify-full');
+  assert.equal(secured.searchParams.get('sslrootcert'), ca);
+
+  const explicit = `${base}?sslmode=verify-full&sslrootcert=%2Fcustom%2Fca.pem`;
+  assert.equal(withSupabaseTls(explicit, ca), explicit);
+  assert.equal(withSupabaseTls('postgresql://postgres:pw@127.0.0.1:5432/postgres', ca), 'postgresql://postgres:pw@127.0.0.1:5432/postgres');
+  assert.equal(withSupabaseTls(base, null), base);
 });
 
 test('health endpoint reports store and storage status', async () => {

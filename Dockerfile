@@ -42,6 +42,8 @@ WORKDIR /app
 # Install only the API's production dependencies (root + workspace lockfile).
 COPY package.json package-lock.json ./
 COPY apps/web/package.json ./apps/web/package.json
+RUN mkdir -p /opt/supabase
+COPY deploy/supabase-root-2021-ca.pem /opt/supabase/ca.pem
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY services/api ./services/api
