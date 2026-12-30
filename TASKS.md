@@ -19,6 +19,13 @@
   - Browser run caught and fixed two M5 integration bugs: post-save refresh unmounting the workspace (resetting Plant Black Box tab and losing notices) and stale Plant Black Box summary/timeline after new observations/assessments (now refreshes on history change). Invalid UUID paths now return 404 instead of 500.
 - [x] Docs refreshed: `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `TASKS.md`, `HANDOFF.md`.
 
+## Hero motion refinement (current branch)
+- [x] Remove scroll-driven opacity fade from `.vy-hero-copy`; keep headline typography static and sharp.
+- [x] Gate scroll-linked layout work with `IntersectionObserver` while preserving the existing SVG/React scene architecture and reduced-motion static state.
+- [x] Document motion and accessibility conventions in `MOTION.md` and link them from project guidance.
+- [x] Re-run full local check: typecheck passed; frontend 18/18; API 30 passed / 3 skipped (hosted/local Supabase credentials unavailable); production build passed; `npm audit` 0 vulnerabilities.
+- [ ] Hosted Vercel and authenticated hosted-Supabase smoke checks remain external and unverified.
+
 ## Earlier milestones retained
 - [x] Milestone 4 delivered: self-service auth (sign-up/confirm/resend/sign-in/recovery/reset/refresh/logout), resumable bilingual 3-step onboarding/profile with RLS, farm/field create/edit with acre→hectare `numeric(12,4)` precision (`004_area_precision.sql`), private photo upload/signed URLs, Blood-only assessments, bilingual workspace/history/root-zone, mobile fixes, local Supabase + browser verification (18/18), docs refreshed.
 - [x] Canonical root `/Users/ny/Public/Planto/VYORA`.

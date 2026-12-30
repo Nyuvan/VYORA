@@ -189,4 +189,4 @@ Every user-owned query is filtered by the authenticated owner id. With `VYORA_AU
 - Production Vite build emits non-fatal Zod Rollup annotation warnings.
 - No commit or push was made in this milestone.
 
-See `ARCHITECTURE.md`, `DECISIONS.md`, `TASKS.md`, and `HANDOFF.md` for details and verification state.
+See `ARCHITECTURE.md`, `DECISIONS.md`, `TASKS.md`, `HANDOFF.md`, and [`MOTION.md`](MOTION.md) for architecture, motion rules, and verification state.

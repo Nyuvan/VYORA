@@ -22,7 +22,7 @@
 - Product UI is bilingual English/Hindi using inline `L(language, en, hi)` and `useLanguage()`; language is stored in `localStorage` (`vyora.language`) and the authenticated profile (`language`). Hindi text should be natural farmer-facing Hindi. Do not translate API/DB identifiers, enum values, or storage keys. Blood output strings are mapped presentation-only via `BLOOD_HI` (English fallback).
 - Onboarding saves progress per step and resumes where it stopped; completed profiles skip onboarding. Farm and field forms allow later editing; field area stores both entered value/unit and normalized hectares (acre = 0.40468564224 ha) at 4-decimal precision.
 - Label seeded/sample scenarios as sample/demo data. Photos are private visual records only, never analyzed by AI and never proof of underground status.
-- Use semantic HTML, accessible names, keyboard interaction, visible focus, responsive mobile-first layouts, useful loading/empty/error/success states, restrained motion, and reduced-motion support.
+- Use semantic HTML, accessible names, keyboard interaction, visible focus, responsive mobile-first layouts, useful loading/empty/error/success states, restrained motion, and reduced-motion support. Follow `MOTION.md`: the hero text stays static and sharp; scroll-linked SVG work is visibility-aware; scientific values are not animated.
 - Avoid adding heavy i18n libraries, new frameworks, or unnecessary dependencies; dev/test tooling stays outside runtime dependencies.
 
 ## Commands

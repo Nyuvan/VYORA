@@ -165,10 +165,8 @@ export const GrowingRoot: React.FC = () => {
     };
   }, []);
 
-  // A rAF ticker reading the wrapper's position each frame. Scroll events alone are
-  // not reliable enough (they can be coalesced or dropped during momentum scrolling),
-  // and one cheap rect read per frame is the standard way to keep a scroll-linked
-  // illustration in exact sync with the scroll offset.
+  // The illustration is scroll-linked, not autoplayed. Coalesce layout reads to one
+  // animation frame while the hero is visible; stop scheduling work once it leaves view.
   useEffect(() => {
     if (reduced) {
       setProgress(1);
@@ -176,6 +174,7 @@ export const GrowingRoot: React.FC = () => {
     }
     let raf = 0;
     let last = -1;
+    let visible = false;
     const update = () => {
       const el = wrapRef.current;
       if (!el) return;
@@ -188,12 +187,27 @@ export const GrowingRoot: React.FC = () => {
       }
     };
     const schedule = () => {
-      if (raf) return;
+      if (!visible || raf) return;
       raf = window.requestAnimationFrame(() => {
         raf = 0;
         update();
       });
     };
+    const onVisibility = (entries: IntersectionObserverEntry[]) => {
+      const entry = entries[entries.length - 1];
+      visible = entry?.isIntersecting ?? false;
+      if (visible) schedule();
+      else if (raf) {
+        window.cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    const el = wrapRef.current;
+    const observer = typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(onVisibility);
+    visible = observer === null;
+    if (el) observer?.observe(el);
     measure();
     update();
     window.addEventListener('scroll', schedule, { passive: true });
@@ -203,6 +217,7 @@ export const GrowingRoot: React.FC = () => {
       window.removeEventListener('scroll', schedule);
       document.removeEventListener('scroll', schedule, true);
       window.removeEventListener('resize', schedule);
+      observer?.disconnect();
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, [measure, reduced]);
@@ -227,7 +242,7 @@ export const GrowingRoot: React.FC = () => {
       aria-labelledby="vy-hero-title"
     >
       <div className="vy-hero-stage">
-        <div className="vy-hero-copy" style={reduced ? undefined : { opacity: 1 - window01(progress, 0.34, 0.6) * 0.72 }}>
+        <div className="vy-hero-copy">
           <p className="vy-eyebrow">
             <span className="vy-eyebrow-dot" aria-hidden="true" />
             Agricultural intelligence · Bihar maize
