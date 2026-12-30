@@ -5,7 +5,7 @@ export function supabaseTestEnv(env = process.env) {
     DATABASE_URL: env.DATABASE_URL,
     SUPABASE_URL: env.SUPABASE_URL,
     SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY,
-    SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY
+    SUPABASE_SECRET_KEY: env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY
   };
   const missing = Object.entries(required).filter(([, value]) => !value).map(([key]) => key);
   return { configured: missing.length === 0, missing, ...required };
@@ -15,13 +15,13 @@ export function skipReason(missing) {
   return `Live Supabase integration requires ${missing.join(', ')} (external credentials or local Supabase stack)`;
 }
 
-export async function createSupabaseUser({ supabaseUrl, serviceRoleKey, password, email }) {
+export async function createSupabaseUser({ supabaseUrl, secretKey, password, email }) {
   const res = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      apikey: serviceRoleKey,
-      Authorization: `Bearer ${serviceRoleKey}`
+      apikey: secretKey,
+      Authorization: `Bearer ${secretKey}`
     },
     body: JSON.stringify({ email, password, email_confirm: true })
   });
@@ -31,11 +31,11 @@ export async function createSupabaseUser({ supabaseUrl, serviceRoleKey, password
   return { id: body.id, email, password };
 }
 
-export async function deleteSupabaseUser({ supabaseUrl, serviceRoleKey, userId }) {
+export async function deleteSupabaseUser({ supabaseUrl, secretKey, userId }) {
   try {
     await fetch(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
       method: 'DELETE',
-      headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` }
+      headers: { apikey: secretKey, Authorization: `Bearer ${secretKey}` }
     });
   } catch {
     // Best-effort test cleanup.

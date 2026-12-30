@@ -16,7 +16,7 @@ test(
     const email = `vyora-pg-${crypto.randomUUID()}@example.test`;
     const user = await createSupabaseUser({
       supabaseUrl: env.SUPABASE_URL,
-      serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+      secretKey: env.SUPABASE_SECRET_KEY,
       email,
       password
     });
@@ -120,7 +120,7 @@ test(
       await store.close();
       await deleteSupabaseUser({
         supabaseUrl: env.SUPABASE_URL,
-        serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+        secretKey: env.SUPABASE_SECRET_KEY,
         userId: user.id
       });
     }
@@ -139,7 +139,7 @@ test(
     const email = `vyora-pg5-${crypto.randomUUID()}@example.test`;
     const user = await createSupabaseUser({
       supabaseUrl: env.SUPABASE_URL,
-      serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+      secretKey: env.SUPABASE_SECRET_KEY,
       email,
       password
     });
@@ -341,7 +341,7 @@ test(
       await store.close();
       await deleteSupabaseUser({
         supabaseUrl: env.SUPABASE_URL,
-        serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+        secretKey: env.SUPABASE_SECRET_KEY,
         userId: user.id
       });
     }

@@ -21,7 +21,7 @@ export function resolveConfig(env = process.env) {
   const authMode = env.VYORA_AUTH_MODE || (production ? '' : 'dev');
   const supabaseUrl = (env.SUPABASE_URL || '').replace(/\/+$/, '');
   const supabaseAnonKey = env.SUPABASE_ANON_KEY || '';
-  const supabaseServiceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const supabaseSecretKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY || '';
   const databaseUrl = env.DATABASE_URL || '';
   const storageBucket = env.SUPABASE_STORAGE_BUCKET || 'field-photos';
 
@@ -35,7 +35,7 @@ export function resolveConfig(env = process.env) {
     if (authMode !== 'supabase') missing.push('VYORA_AUTH_MODE=supabase');
     if (!supabaseUrl) missing.push('SUPABASE_URL');
     if (!supabaseAnonKey) missing.push('SUPABASE_ANON_KEY');
-    if (!supabaseServiceRoleKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+    if (!supabaseSecretKey) missing.push('SUPABASE_SECRET_KEY');
     if (missing.length > 0) {
       throw new ConfigError(`Production configuration is incomplete. Set: ${missing.join(', ')}`);
     }
@@ -47,7 +47,7 @@ export function resolveConfig(env = process.env) {
 
   const storePath = env.VYORA_STORE_PATH || path.join(__dirname, 'data', 'vyora-store.json');
   const uploadDir = env.VYORA_UPLOAD_DIR || path.join(path.dirname(storePath), 'uploads');
-  const useSupabaseStorage = Boolean(supabaseUrl && supabaseServiceRoleKey);
+  const useSupabaseStorage = Boolean(supabaseUrl && supabaseSecretKey);
   const corsOrigins = (env.VYORA_CORS_ORIGINS || '')
     .split(',')
     .map((origin) => origin.trim())
@@ -64,7 +64,7 @@ export function resolveConfig(env = process.env) {
     devUserId: env.VYORA_DEV_USER_ID || 'local-demo-user',
     supabaseUrl,
     supabaseAnonKey,
-    supabaseServiceRoleKey,
+    supabaseSecretKey,
     storageBucket,
     storageMode: useSupabaseStorage ? 'supabase' : 'local',
     corsOrigins

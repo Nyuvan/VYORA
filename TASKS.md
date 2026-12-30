@@ -30,7 +30,7 @@
 ## Remaining / limits
 - [ ] Hosted production Supabase project provisioning not performed (no cloud credentials; verification used local Supabase CLI stack with real PostgreSQL/Auth/Mailpit/Storage); migration 005 not applied to hosted project.
 - [ ] Hosted SMTP delivery, confirm-signup/reset-password email templates and production redirect URL allow-list not verified against a cloud project; documented in `.env.example`/README.
-- [ ] Live integration tests skip unless `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` are configured.
+- [ ] Live integration tests skip unless `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY` are configured.
 - [ ] Follow-up reminders are in-app only (no browser push/email/SMS); M5 does not include photo-AI analysis or weather/sensor integrations.
 - [ ] Production deployment/DNS/backups/monitoring left for explicit deployment task.
 - [ ] No commit/push made without authorization.

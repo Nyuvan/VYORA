@@ -40,7 +40,7 @@ From repository root:
 - `npm run api:migrate` — apply SQL migrations 001–005 (requires `DATABASE_URL`; tracks in `schema_migrations`)
 - `npm audit`
 - Blood (0.0.23): from `services/blood-poc`, run `~/.local/blood/blood test`, `blood check`, `blood lint`, and `blood run main.blood`.
-- Live integration tests need `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (see `.env.example`); without them they skip.
+- Live integration tests need `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY` (see `.env.example`); without them they skip.
 
 ## Security and Blood boundary
 Do not put secrets in source or browser bundles. Blood is pre-alpha; its crypto/TLS are unaudited and must not be used for security, cryptography, or transport. The API runs on Node and invokes the Blood engine via a JSON stdin/stdout contract; production deployment requires managed TLS termination and Supabase Auth/PostgreSQL/private Storage configuration. Never trust arbitrary user IDs supplied by clients. Photo uploads are validated server-side (declared type, magic bytes, size, ownership), stored in a private bucket, and exposed only via owner-checked short-lived signed URLs. Plant Black Box tables (`historical_events`, `crop_stage_history`, crop lifecycle columns, structured interventions/follow-ups) remain owner-scoped with PostgreSQL RLS, foreign keys and append-only guards for historical rows. Supabase Auth redirect URLs (`${frontendOrigin}/demo`) and SMTP/email templates for confirmation and password recovery must be configured in the Supabase project for production self-service auth.

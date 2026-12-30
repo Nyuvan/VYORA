@@ -53,17 +53,17 @@ function encodeStoragePath(storagePath) {
 }
 
 export class SupabaseStorage {
-  constructor({ supabaseUrl, serviceRoleKey, bucket }) {
+  constructor({ supabaseUrl, secretKey, bucket }) {
     this.type = 'supabase';
     this.supabaseUrl = supabaseUrl.replace(/\/+$/, '');
-    this.serviceRoleKey = serviceRoleKey;
+    this.secretKey = secretKey;
     this.bucket = bucket;
   }
 
   headers(extra = {}) {
     return {
-      apikey: this.serviceRoleKey,
-      Authorization: `Bearer ${this.serviceRoleKey}`,
+      apikey: this.secretKey,
+      Authorization: `Bearer ${this.secretKey}`,
       ...extra
     };
   }

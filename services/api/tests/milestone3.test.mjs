@@ -7,7 +7,7 @@ import { createVyoraServer } from '../server.mjs';
 import { FileStore } from '../fileStore.mjs';
 import { ConfigError, PHOTO_MAX_BYTES, resolveConfig } from '../config.mjs';
 import { withSupabaseTls } from '../pgStore.mjs';
-import { LocalFileStorage, StorageError } from '../storage.mjs';
+import { LocalFileStorage, StorageError, SupabaseStorage } from '../storage.mjs';
 
 const PNG_1X1 = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
@@ -58,7 +58,7 @@ test('production config fails closed without database, Supabase auth, and storag
     assert.match(err.message, /VYORA_AUTH_MODE=supabase/);
     assert.match(err.message, /SUPABASE_URL/);
     assert.match(err.message, /SUPABASE_ANON_KEY/);
-    assert.match(err.message, /SUPABASE_SERVICE_ROLE_KEY/);
+    assert.match(err.message, /SUPABASE_SECRET_KEY/);
     return true;
   });
 
@@ -68,7 +68,7 @@ test('production config fails closed without database, Supabase auth, and storag
       DATABASE_URL: 'postgresql://example',
       SUPABASE_URL: 'https://example.supabase.co',
       SUPABASE_ANON_KEY: 'anon',
-      SUPABASE_SERVICE_ROLE_KEY: 'service',
+      SUPABASE_SECRET_KEY: 'service',
       VYORA_AUTH_MODE: 'dev'
     }),
     /VYORA_AUTH_MODE=supabase/
@@ -80,12 +80,38 @@ test('production config fails closed without database, Supabase auth, and storag
     VYORA_AUTH_MODE: 'supabase',
     SUPABASE_URL: 'https://example.supabase.co',
     SUPABASE_ANON_KEY: 'anon',
-    SUPABASE_SERVICE_ROLE_KEY: 'service'
+    SUPABASE_SECRET_KEY: 'service'
   });
   assert.equal(ok.production, true);
   assert.equal(ok.authMode, 'supabase');
   assert.equal(ok.storageMode, 'supabase');
   assert.equal(ok.storageBucket, 'field-photos');
+});
+
+test('resolveConfig prefers SUPABASE_SECRET_KEY and falls back to legacy SUPABASE_SERVICE_ROLE_KEY', () => {
+  const base = {
+    NODE_ENV: 'production',
+    DATABASE_URL: 'postgresql://example',
+    VYORA_AUTH_MODE: 'supabase',
+    SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_ANON_KEY: 'anon'
+  };
+  assert.throws(() => resolveConfig(base), /SUPABASE_SECRET_KEY/);
+
+  const withNew = resolveConfig({ ...base, SUPABASE_SECRET_KEY: 'sb_secret_new', SUPABASE_SERVICE_ROLE_KEY: 'legacy' });
+  assert.equal(withNew.supabaseSecretKey, 'sb_secret_new');
+  assert.equal(withNew.storageMode, 'supabase');
+
+  const withLegacyOnly = resolveConfig({ ...base, SUPABASE_SERVICE_ROLE_KEY: 'legacy' });
+  assert.equal(withLegacyOnly.supabaseSecretKey, 'legacy');
+  assert.equal(withLegacyOnly.storageMode, 'supabase');
+});
+
+test('SupabaseStorage sends the secret key as apikey and Bearer token', () => {
+  const storage = new SupabaseStorage({ supabaseUrl: 'https://example.supabase.co', secretKey: 'sb_secret_new', bucket: 'field-photos' });
+  const headers = storage.headers();
+  assert.equal(headers.apikey, 'sb_secret_new');
+  assert.equal(headers.Authorization, 'Bearer sb_secret_new');
 });
 
 test('server refuses to start with a production config that uses dev authentication', () => {

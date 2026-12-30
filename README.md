@@ -33,7 +33,7 @@ npm run start:api     # production API start (set env; NODE_ENV=production fails
 npm audit
 ```
 
-Copy `.env.example` for all environment variables. Local development needs no Supabase credentials: with `NODE_ENV` unset and no `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`, the API uses `VYORA_AUTH_MODE=dev`, a local JSON store and local upload directory, and the workspace needs no sign-in. Production requires `NODE_ENV=production`, `DATABASE_URL`, `VYORA_AUTH_MODE=supabase`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and a frontend built with `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` (plus `VITE_API_BASE_URL` and API `VYORA_CORS_ORIGINS`).
+Copy `.env.example` for all environment variables. Local development needs no Supabase credentials: with `NODE_ENV` unset and no `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`, the API uses `VYORA_AUTH_MODE=dev`, a local JSON store and local upload directory, and the workspace needs no sign-in. Production requires `NODE_ENV=production`, `DATABASE_URL`, `VYORA_AUTH_MODE=supabase`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, and a frontend built with `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` (plus `VITE_API_BASE_URL` and API `VYORA_CORS_ORIGINS`).
 
 ### Blood compiler checks
 From `services/blood-poc`:
@@ -81,13 +81,13 @@ Required Render environment variables (names match `services/api/config.mjs` / `
 | `DATABASE_URL` | Supabase Cloud PostgreSQL connection string (server-only secret). Use verified TLS: append `?sslmode=verify-full&sslrootcert=/opt/supabase/ca.pem`; the Docker image copies the Supabase root CA to that path. |
 | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `SUPABASE_ANON_KEY` | Supabase anon / publishable key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key (server-only secret) |
+| `SUPABASE_SECRET_KEY` | Supabase new secret key (`sb_secret_...`, server-only secret) |
 | `SUPABASE_STORAGE_BUCKET` | `field-photos` (optional; defaults to `field-photos`) |
 | `VYORA_CORS_ORIGINS` | `https://<actual-vercel-production-domain>` plus any explicit custom origins, comma-separated, no trailing slash |
 
 For PostgreSQL-backed deployments, `/health` also returns `databaseTls: { encrypted, authorized }` from the live pooled connection; both must be `true`. The API never disables certificate verification for Supabase Cloud hosts.
 
-Do not set `VYORA_DEV_USER_ID`, `VYORA_STORE_PATH`, `VYORA_UPLOAD_DIR`, `VITE_*` or `BLOOD_VERSION` on Render production. Production config fails closed at startup unless `DATABASE_URL`, `VYORA_AUTH_MODE=supabase`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are present; with those set, `PgStore` and `SupabaseStorage` are used (no FileStore/local-upload/dev-auth fallback).
+Do not set `VYORA_DEV_USER_ID`, `VYORA_STORE_PATH`, `VYORA_UPLOAD_DIR`, `VITE_*` or `BLOOD_VERSION` on Render production. Production config fails closed at startup unless `DATABASE_URL`, `VYORA_AUTH_MODE=supabase`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SECRET_KEY` are present; with those set, `PgStore` and `SupabaseStorage` are used (no FileStore/local-upload/dev-auth fallback).
 
 ### Vercel configuration (exact)
 Repository-root `vercel.json` sets:
@@ -105,7 +105,7 @@ Vercel build-time environment variables (Production, and Preview only if testing
 | `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon / publishable key |
 
-Never add `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `VYORA_*`, `BLOOD_BIN`, or any other server secret to Vercel or any `VITE_*` variable; Vite inlines `VITE_*` into the browser bundle. Redeploy after changing any `VITE_*` value because they are baked at build time. A production frontend build without `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` shows a configuration error instead of the workspace.
+Never add `SUPABASE_SECRET_KEY`, `DATABASE_URL`, `VYORA_*`, `BLOOD_BIN`, or any other server secret to Vercel or any `VITE_*` variable; Vite inlines `VITE_*` into the browser bundle. Redeploy after changing any `VITE_*` value because they are baked at build time. A production frontend build without `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` shows a configuration error instead of the workspace.
 
 ### Supabase Cloud requirements
 1. **PostgreSQL:** create the project and obtain a server-only connection string (`DATABASE_URL`; use verified TLS, e.g. `?sslmode=verify-full&sslrootcert=/opt/supabase/ca.pem` in the Render image, and use Supabase's session pooler if your network only has IPv4). Apply migrations `001`–`005` with the procedure below.
@@ -179,7 +179,7 @@ Every user-owned query is filtered by the authenticated owner id. With `VYORA_AU
 - Blood's assessment is deterministic triage, not a calibrated probability or diagnosis. It does not claim live AI vision, sensors, weather, citations, or yield improvement.
 - Photographs are visual records only, stored privately, never analyzed by AI and never proof of underground soil/root conditions.
 - Blood's crypto/TLS are unaudited and unused; TLS must be terminated by managed infrastructure and the API must never expose database/service-role credentials to the browser.
-- Live PostgreSQL/Auth/Storage integration tests are skipped unless `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are configured. Verification used a local Supabase CLI stack (real PostgreSQL, Auth with confirmations, Mailpit email capture, Storage), not a hosted production Supabase project.
+- Live PostgreSQL/Auth/Storage integration tests are skipped unless `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SECRET_KEY` are configured. Verification used a local Supabase CLI stack (real PostgreSQL, Auth with confirmations, Mailpit email capture, Storage), not a hosted production Supabase project.
 - Hosted Supabase SMTP delivery, redirect URL allow-list and email templates were not verified against a cloud project; local confirmations and recovery emails were verified end to end via Mailpit.
 - Hindi Blood strings are a presentation-only lookup dictionary (`BLOOD_HI`); unknown future Blood strings fall back to English. Legal/soil-science strings emitted by Blood would need adding to that dictionary when the engine changes.
 - Plant Black Box follow-ups are in-app reminders only; there is no browser notification, push, email or SMS delivery. Closed follow-ups (`completed`/`cancelled`) are immutable and return `409 FOLLOW_UP_CLOSED` on attempts to reopen.

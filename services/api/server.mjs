@@ -333,7 +333,7 @@ export function createVyoraServer(options = {}) {
     config.storageMode === 'supabase'
       ? new SupabaseStorage({
           supabaseUrl: config.supabaseUrl,
-          serviceRoleKey: config.supabaseServiceRoleKey,
+          secretKey: config.supabaseSecretKey,
           bucket: config.storageBucket
         })
       : new LocalFileStorage({ uploadDir: config.uploadDir })

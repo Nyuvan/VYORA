@@ -31,15 +31,15 @@ test('live Supabase integration: auth, PostgreSQL persistence, RLS, private stor
     t.skip(skipReason(env.missing));
     return;
   }
-  const { DATABASE_URL, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY } = env;
+  const { DATABASE_URL, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SECRET_KEY } = env;
 
   await runMigrations(DATABASE_URL);
 
   const password = `VyoraTest-${crypto.randomUUID()}-Aa1!`;
   const emailA = `vyora-a-${crypto.randomUUID()}@example.test`;
   const emailB = `vyora-b-${crypto.randomUUID()}@example.test`;
-  const userA = await createSupabaseUser({ supabaseUrl: SUPABASE_URL, serviceRoleKey: SUPABASE_SERVICE_ROLE_KEY, email: emailA, password });
-  const userB = await createSupabaseUser({ supabaseUrl: SUPABASE_URL, serviceRoleKey: SUPABASE_SERVICE_ROLE_KEY, email: emailB, password });
+  const userA = await createSupabaseUser({ supabaseUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY, email: emailA, password });
+  const userB = await createSupabaseUser({ supabaseUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY, email: emailB, password });
 
   const baseEnv = {
     NODE_ENV: 'production',
@@ -47,7 +47,7 @@ test('live Supabase integration: auth, PostgreSQL persistence, RLS, private stor
     VYORA_AUTH_MODE: 'supabase',
     SUPABASE_URL,
     SUPABASE_ANON_KEY,
-    SUPABASE_SERVICE_ROLE_KEY,
+    SUPABASE_SECRET_KEY,
     SUPABASE_STORAGE_BUCKET: 'field-photos'
   };
 
@@ -762,7 +762,7 @@ test('live Supabase integration: auth, PostgreSQL persistence, RLS, private stor
     });
   } finally {
     await server.close().catch(() => {});
-    await deleteSupabaseUser({ supabaseUrl: SUPABASE_URL, serviceRoleKey: SUPABASE_SERVICE_ROLE_KEY, userId: userA.id });
-    await deleteSupabaseUser({ supabaseUrl: SUPABASE_URL, serviceRoleKey: SUPABASE_SERVICE_ROLE_KEY, userId: userB.id });
+    await deleteSupabaseUser({ supabaseUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY, userId: userA.id });
+    await deleteSupabaseUser({ supabaseUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY, userId: userB.id });
   }
 });
