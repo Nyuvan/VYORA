@@ -142,7 +142,7 @@ pub fn assess_observation(obs: FieldObservation) -> AssessmentResult {
     if obs.stage.len() == 0 || obs.symptoms.len() == 0 {
         return AssessmentResult {
             valid: false,
-            engine_version: "vyora-bihar-maize-v1",
+            engine_version: "vyora-bihar-maize-v2",
             epistemic_class: "invalid",
             primary_hypothesis: "",
             supporting_evidence: "",
@@ -161,16 +161,27 @@ pub fn assess_observation(obs: FieldObservation) -> AssessmentResult {
     let is_yellow = obs.symptoms.contains("yellow") || obs.leaf_discoloration.contains("yellow");
     let is_waterlogged = obs.standing_water || obs.soil_condition.contains("waterlogged") || obs.soil_condition.contains("flood");
 
+    // Reported signs that none of the current rules can explain.
+    let has_unexplained = obs.symptoms.contains("whorl_feeding_frass")
+        || obs.symptoms.contains("leaf_spots_lesions")
+        || obs.symptoms.contains("upper_leaf_banding")
+        || obs.symptoms.contains("wilting_wet_soil")
+        || obs.symptoms.contains("patchy_stunting");
+
     if is_yellow && is_waterlogged {
         AssessmentResult {
             valid: true,
-            engine_version: "vyora-bihar-maize-v1",
+            engine_version: "vyora-bihar-maize-v2",
             epistemic_class: "observed_and_farmer_reported",
             primary_hypothesis: "Waterlogging / Root-zone hypoxia in Bihar silt loam",
             supporting_evidence: "Standing water reported / soil condition indicates excess moisture alongside foliar yellowing.",
             contradicting_evidence: "None reported.",
             missing_evidence: "Root inspection depth and lateral root hair coloration (white vs brown).",
-            recommendation: "Ensure field drainage channels are cleared; avoid nitrogen top-dressing until oxygenation improves; inspect root structure at 15-30cm.",
+            recommendation: if has_unexplained {
+                "Some reported signs are not explained by this assessment. Ask an agriculture expert to check the plant."
+            } else {
+                "Ensure field drainage channels are cleared; avoid nitrogen top-dressing until oxygenation improves; inspect root structure at 15-30cm."
+            },
             hypotheses: [
                 DiagnosticHypothesis {
                     rank: 1,
@@ -194,24 +205,36 @@ pub fn assess_observation(obs: FieldObservation) -> AssessmentResult {
                 EvidenceItem { kind: "farmer_reported", text: "Standing water or waterlogged soil condition reported.", epistemic_class: "farmer_reported" }
             ],
             missing_information: ["Root inspection depth and lateral root hair coloration (white vs brown).", "Exact duration of standing water."],
-            recommendations: [
-                "Ensure field drainage channels are cleared.",
-                "Avoid nitrogen top-dressing until oxygenation improves.",
-                "Inspect root structure at 15-30cm."
-            ],
+            recommendations: if has_unexplained {
+                ["Some reported signs are not explained by this assessment. Ask an agriculture expert to check the plant.",
+                    "Ensure field drainage channels are cleared.",
+                    "Avoid nitrogen top-dressing until oxygenation improves.",
+                    "Inspect root structure at 15-30cm."
+                ]
+            } else {
+                [
+                    "Ensure field drainage channels are cleared.",
+                    "Avoid nitrogen top-dressing until oxygenation improves.",
+                    "Inspect root structure at 15-30cm."
+                ]
+            },
             root_zone_layers: build_root_zone_layers(obs),
             error: ""
         }
     } else if is_yellow {
         AssessmentResult {
             valid: true,
-            engine_version: "vyora-bihar-maize-v1",
+            engine_version: "vyora-bihar-maize-v2",
             epistemic_class: "observed_and_farmer_reported",
             primary_hypothesis: "Possible early nitrogen deficiency or transitional yellowing",
             supporting_evidence: "Foliar yellowing noted without immediate standing water.",
             contradicting_evidence: "No explicit waterlogging confirmed.",
             missing_evidence: "Recent fertilizer history, soil nitrate test, and lower leaf progression.",
-            recommendation: "Review fertilizer application schedule; examine lower leaves for V-shaped yellowing starting from tips.",
+            recommendation: if has_unexplained {
+                "Some reported signs are not explained by this assessment. Ask an agriculture expert to check the plant."
+            } else {
+                "Review fertilizer application schedule; examine lower leaves for V-shaped yellowing starting from tips."
+            },
             hypotheses: [
                 DiagnosticHypothesis {
                     rank: 1,
@@ -226,38 +249,37 @@ pub fn assess_observation(obs: FieldObservation) -> AssessmentResult {
                 EvidenceItem { kind: "observed", text: "Foliar yellowing observed.", epistemic_class: "observed" }
             ],
             missing_information: ["Recent fertilizer history", "Soil nitrate test", "Lower leaf progression"],
-            recommendations: [
-                "Review fertilizer application schedule.",
-                "Examine lower leaves for V-shaped yellowing starting from tips."
-            ],
+            recommendations: if has_unexplained {
+                ["Some reported signs are not explained by this assessment. Ask an agriculture expert to check the plant.",
+                    "Review fertilizer application schedule.",
+                    "Examine lower leaves for V-shaped yellowing starting from tips."
+                ]
+            } else {
+                [
+                    "Review fertilizer application schedule.",
+                    "Examine lower leaves for V-shaped yellowing starting from tips."
+                ]
+            },
             root_zone_layers: build_root_zone_layers(obs),
             error: ""
         }
     } else {
+        // No rule matched. This is never evidence that the crop is healthy.
         AssessmentResult {
             valid: true,
-            engine_version: "vyora-bihar-maize-v1",
+            engine_version: "vyora-bihar-maize-v2",
             epistemic_class: "observed_and_farmer_reported",
-            primary_hypothesis: "General crop monitoring state - no acute stress signature matched",
-            supporting_evidence: "Observations recorded successfully.",
-            contradicting_evidence: "None.",
-            missing_evidence: "Specific symptom details.",
-            recommendation: "Continue regular scouting cycle.",
-            hypotheses: [
-                DiagnosticHypothesis {
-                    rank: 1,
-                    title: "General crop monitoring state - no acute stress signature matched",
-                    rationale: "No yellowing or waterlogging signature matched the deterministic rule set.",
-                    supporting_evidence: "Observations recorded successfully.",
-                    contradicting_evidence: "None.",
-                    missing_evidence: "Specific symptom details."
-                }
-            ],
+            primary_hypothesis: "Cannot tell from this observation",
+            supporting_evidence: "The observation was recorded, but no rule explains the reported signs.",
+            contradicting_evidence: "None reported.",
+            missing_evidence: "A check by an agriculture expert of the reported signs.",
+            recommendation: "Do not treat this as a healthy crop. Ask an agriculture expert to check the plant.",
+            hypotheses: [],
             evidence: [
                 EvidenceItem { kind: "observed", text: "Scout observation recorded.", epistemic_class: "observed" }
             ],
-            missing_information: ["Specific symptom details"],
-            recommendations: ["Continue regular scouting cycle."],
+            missing_information: ["A check by an agriculture expert of the reported signs."],
+            recommendations: ["Do not treat this as a healthy crop. Ask an agriculture expert to check the plant."],
             root_zone_layers: build_root_zone_layers(obs),
             error: ""
         }
@@ -410,7 +432,7 @@ pub fn compare_observations(inp: CompareInput) -> CompareResult {
 
     CompareResult {
         valid: true,
-        engine_version: "vyora-bihar-maize-v1",
+        engine_version: "vyora-bihar-maize-v2",
         meaningful: meaningful,
         not_meaningful_reason: reason.clone(),
         earlier_id: inp.earlier_id.clone(),
@@ -507,7 +529,7 @@ pub fn evolve_assessment(inp: EvolutionInput) -> EvolutionResult {
         if engine_changed {
             summary.push("The Blood engine version changed between the two assessments.");
         }
-        if inp.current_engine_version == "vyora-bihar-maize-v1" {
+        if inp.current_engine_version == "vyora-bihar-maize-v2" {
             cautions.push("Both versions are deterministic rule rankings from Blood; they are not diagnoses or calibrated probabilities.");
         }
         cautions.push("An item not reported in the later version means the engine did not list it there, not that the underlying condition is proven absent.");
@@ -516,7 +538,7 @@ pub fn evolve_assessment(inp: EvolutionInput) -> EvolutionResult {
     }
     EvolutionResult {
         valid: true,
-        engine_version: "vyora-bihar-maize-v1",
+        engine_version: "vyora-bihar-maize-v2",
         meaningful: meaningful,
         not_meaningful_reason: reason.clone(),
         previous_assessment_id: inp.previous_assessment_id.clone(),
@@ -654,7 +676,7 @@ pub fn summarize_field(inp: IntelligenceInput) -> IntelligenceResult {
     cautions.push("Full plant and root physiology is not measured by these records; missing information is listed explicitly rather than inferred.");
     IntelligenceResult {
         valid: true,
-        engine_version: "vyora-bihar-maize-v1",
+        engine_version: "vyora-bihar-maize-v2",
         changes: changes,
         missing_information: missing,
         cautions: cautions
@@ -683,7 +705,7 @@ test "vyora domain core observation assessment waterlogged" {
     assert(res.valid);
     assert(res.epistemic_class == "observed_and_farmer_reported");
     assert(res.primary_hypothesis.contains("Waterlogging"));
-    assert(res.engine_version == "vyora-bihar-maize-v1");
+    assert(res.engine_version == "vyora-bihar-maize-v2");
     assert(res.hypotheses.len() == 2);
     assert(res.root_zone_layers.len() == 4);
 }
@@ -715,7 +737,7 @@ test "vyora domain core invalid observation" {
 pub fn invalid_compare(reason: str) -> CompareResult {
     CompareResult {
         valid: false,
-        engine_version: "vyora-bihar-maize-v1",
+        engine_version: "vyora-bihar-maize-v2",
         meaningful: false,
         not_meaningful_reason: reason.clone(),
         earlier_id: "",
@@ -733,7 +755,7 @@ pub fn invalid_compare(reason: str) -> CompareResult {
 pub fn invalid_evolution(reason: str) -> EvolutionResult {
     EvolutionResult {
         valid: false,
-        engine_version: "vyora-bihar-maize-v1",
+        engine_version: "vyora-bihar-maize-v2",
         meaningful: false,
         not_meaningful_reason: reason.clone(),
         previous_assessment_id: "",
@@ -754,7 +776,7 @@ pub fn invalid_evolution(reason: str) -> EvolutionResult {
 pub fn invalid_intelligence(reason: str) -> IntelligenceResult {
     IntelligenceResult {
         valid: false,
-        engine_version: "vyora-bihar-maize-v1",
+        engine_version: "vyora-bihar-maize-v2",
         changes: [],
         missing_information: [],
         cautions: [reason.clone()]
@@ -764,7 +786,7 @@ pub fn invalid_intelligence(reason: str) -> IntelligenceResult {
 pub fn invalid_assessment(reason: str) -> AssessmentResult {
     AssessmentResult {
         valid: false,
-        engine_version: "vyora-bihar-maize-v1",
+        engine_version: "vyora-bihar-maize-v2",
         epistemic_class: "invalid_json",
         primary_hypothesis: "",
         supporting_evidence: "",
@@ -849,8 +871,8 @@ test "vyora assessment evolution preserves version metadata and diff statuses" {
         current_assessment_id: "a-2",
         previous_version: 1,
         current_version: 2,
-        previous_engine_version: "vyora-bihar-maize-v1",
-        current_engine_version: "vyora-bihar-maize-v1",
+        previous_engine_version: "vyora-bihar-maize-v2",
+        current_engine_version: "vyora-bihar-maize-v2",
         previous_primary_hypothesis: "Waterlogging",
         current_primary_hypothesis: "Possible nitrogen deficiency",
         previous_hypotheses: ["Waterlogging", "Old hypothesis"],

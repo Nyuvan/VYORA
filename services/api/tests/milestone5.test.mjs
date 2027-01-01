@@ -416,7 +416,7 @@ test('observation comparison and assessment evolution use Blood and preserve ver
     const a2 = await api(app.baseUrl, 'POST', `/api/v1/observations/${first.id}/assess`);
     assert.equal(a2.status, 201);
     assert.equal(a2.json.version, 2);
-    assert.equal(a2.json.engineVersion, 'vyora-bihar-maize-v1');
+    assert.equal(a2.json.engineVersion, 'vyora-bihar-maize-v2');
 
     const evolution = await api(app.baseUrl, 'GET', `/api/v1/assessments/${a2.json.id}/evolution`);
     assert.equal(evolution.status, 200);

@@ -173,7 +173,7 @@ const followUpUpdateSchema = z.object({
 
 const timelineFilterSchema = z.enum(['all', 'observations', 'assessments', 'photographs', 'interventions', 'crop_stages', 'follow_ups']);
 
-export const engineVersionFallback = 'vyora-bihar-maize-v1';
+export const engineVersionFallback = 'vyora-bihar-maize-v2';
 const PHOTO_NOTE = 'Field photograph stored privately; visual record only, not analyzed by AI and never proof of underground status.';
 const SIGNED_URL_TTL_SECONDS = 600;
 

@@ -90,3 +90,6 @@ Note: `npm run check` builds with current env; rebuild with Supabase env before 
 
 ## Next implementation task
 Provision the hosted Supabase project, run `npm run api:migrate` (001–005), configure Auth URLs/SMTP/templates, deploy the Render Docker service using `render.yaml`/dashboard env and the Vercel project using `vercel.json`/`VITE_*` env, then set `VYORA_CORS_ORIGINS` to the production domain, restart, and run live tests + browser smoke walkthrough (including real inbox confirmation/recovery and Plant Black Box persistence) against the deployed URLs. No Milestone 6 scope has been defined beyond that.
+
+## Safety fix: unsafe all-clear
+Done: engine v2, Hindi strings, `services/api/tests/safety.test.mjs`. Open: `waterContext: furrow_flood_irrigation` counts as waterlogged even when standing water is not reported (needs agronomy review); free-text notes are not read by the engine.

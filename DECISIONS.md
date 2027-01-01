@@ -4,7 +4,7 @@
 Use `/Users/ny/Public/Planto/VYORA` as canonical. Do not silently merge from another tree.
 
 ## Blood as domain owner, Node as thin API transport
-Blood 0.0.23 has no verified practical HTTP server/PostgreSQL stack, and its crypto/TLS are pre-alpha/unaudited. Decision: keep Blood as the canonical domain engine invoked through a stable JSON stdin/stdout contract by a thin Node HTTP API. No diagnostic rules are duplicated in TypeScript; the old frontend `assessmentRules.ts` and `undergroundModel.ts` were removed. `engine_version` is included in every assessment (`vyora-bihar-maize-v1`) and stored with each versioned assessment record.
+Blood 0.0.23 has no verified practical HTTP server/PostgreSQL stack, and its crypto/TLS are pre-alpha/unaudited. Decision: keep Blood as the canonical domain engine invoked through a stable JSON stdin/stdout contract by a thin Node HTTP API. No diagnostic rules are duplicated in TypeScript; the old frontend `assessmentRules.ts` and `undergroundModel.ts` were removed. `engine_version` is included in every assessment (now `vyora-bihar-maize-v2`) and stored with each versioned assessment record.
 
 ## Persistence
 Use PostgreSQL/Supabase schema + repository (`pg`) when `DATABASE_URL` is configured; use a local JSON file store as the default dev fallback when no database credentials exist. Migration runner tracks applied versions in `schema_migrations`. Both stores enforce owner-scoped queries, foreign keys/referential checks, immutable assessment versions, deterministic ordering, and transactional assessment writes (PostgreSQL with row locking for version increments). Supabase RLS policies are in `001_initial.sql`; storage RLS policy and bucket creation in `002_photographs_storage.sql`; `profiles`/farm/field detail schema + policies in `003_profiles_and_field_details.sql`; exact area precision in `004_area_precision.sql`. Production fails closed at startup without PostgreSQL + Supabase auth/storage config.
@@ -53,3 +53,6 @@ Milestone 3, 4 and 5 browser/DB verification used a local Supabase CLI stack (re
 
 ## Blood / Rattle boundary
 No Rattle project/toolchain is used. Blood crypto/TLS are not used.
+
+## No rule match is never an all-clear (engine `vyora-bihar-maize-v2`)
+An observation that no rule explains returns "Cannot tell from this observation" and asks for an agriculture expert. Yellowing assessments that also carry other signs say those signs are not explained. Assessments already saved under v1 are not rewritten, so re-assess old observations that showed the old reassuring text.

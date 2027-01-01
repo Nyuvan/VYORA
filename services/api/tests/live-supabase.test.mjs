@@ -158,9 +158,9 @@ test('live Supabase integration: auth, PostgreSQL persistence, RLS, private stor
       const assess = await apiRequest(server.baseUrl, 'POST', `/api/v1/observations/${observation.id}/assess`, { token: tokenA });
       assert.equal(assess.status, 201);
       assessment = assess.json;
-      assert.equal(assessment.engineVersion, 'vyora-bihar-maize-v1');
+      assert.equal(assessment.engineVersion, 'vyora-bihar-maize-v2');
       assert.equal(assessment.version, 1);
-      assert.equal(assessment.rawResult.engine_version, 'vyora-bihar-maize-v1');
+      assert.equal(assessment.rawResult.engine_version, 'vyora-bihar-maize-v2');
       assert.ok(Array.isArray(assessment.rawResult.root_zone_layers));
       assert.equal(assessment.rawResult.root_zone_layers.length, 4);
       assert.match(assessment.rawResult.root_zone_layers[0].epistemic_warning, /photo/i);

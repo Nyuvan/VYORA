@@ -75,7 +75,7 @@ test('end-to-end flow: farm -> field -> observation -> Blood assessment -> histo
     const assessRes = await api(app.baseUrl, 'POST', `/api/v1/observations/${obsRes.json.id}/assess`);
     assert.equal(assessRes.status, 201);
     assert.equal(assessRes.json.valid, true);
-    assert.equal(assessRes.json.engineVersion, 'vyora-bihar-maize-v1');
+    assert.equal(assessRes.json.engineVersion, 'vyora-bihar-maize-v2');
     assert.equal(assessRes.json.version, 1);
     assert.ok(assessRes.json.hypotheses.length >= 1);
     assert.ok(assessRes.json.evidence.length >= 1);

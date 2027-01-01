@@ -16,7 +16,7 @@ test('Blood runtime contract returns deterministic structured assessment', () =>
   const second = invokeBloodAssessment(observation);
   assert.deepEqual(first, second);
   assert.equal(first.valid, true);
-  assert.equal(first.engine_version, 'vyora-bihar-maize-v1');
+  assert.equal(first.engine_version, 'vyora-bihar-maize-v2');
   assert.equal(first.epistemic_class, 'observed_and_farmer_reported');
   assert.ok(first.primary_hypothesis.includes('Waterlogging'));
   assert.ok(Array.isArray(first.hypotheses));
