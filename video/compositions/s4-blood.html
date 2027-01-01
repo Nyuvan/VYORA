@@ -1,0 +1,588 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      --ivory: var(--brand-ivory, #f2ebd9);
+      --paper: var(--brand-paper, #f8f4e8);
+      --ink: var(--brand-ink, #101f18);
+      --ink-soft: #3b4b41;
+      --ink-faint: #5f6d63;
+      --forest: var(--brand-forest, #12362a);
+      --forest-mid: #1b4634;
+      --forest-deep: var(--brand-forest-deep, #0a1d16);
+      --moss: #5c7a57;
+      --amber: var(--brand-amber, #a9761f);
+      --amber-ink: #7d5510;
+      --amber-soft: var(--brand-amber-soft, #d9a758);
+      font-family: 'Inter', sans-serif;
+      color: var(--ink);
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    .bl-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1100px 760px at 96% 0%, rgba(217, 167, 88, 0.2), rgba(217, 167, 88, 0) 68%),
+        radial-gradient(900px 700px at 0% 100%, rgba(168, 189, 151, 0.2), rgba(168, 189, 151, 0) 70%),
+        var(--paper);
+    }
+    .bl-head,
+    .bl-flow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .bl-meta {
+      position: absolute;
+      left: 110px;
+      top: 88px;
+      right: 110px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .bl-meta-l {
+      color: var(--amber-ink);
+      font-weight: 700;
+    }
+    .bl-meta-r {
+      color: var(--ink-faint);
+    }
+    .bl-h2 {
+      position: absolute;
+      left: 110px;
+      top: 142px;
+      width: 760px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 86px;
+      line-height: 1;
+      letter-spacing: -0.016em;
+      color: var(--ink);
+    }
+    .bl-l1 {
+      display: block;
+    }
+    .bl-line {
+      display: block;
+      overflow: hidden;
+      padding: 0 0.06em 0.07em 0;
+      margin-bottom: -0.07em;
+    }
+    .bl-line > span {
+      display: block;
+    }
+    .bl-mid {
+      font-style: italic;
+      color: var(--forest);
+    }
+    .bl-intro {
+      position: absolute;
+      left: 900px;
+      top: 148px;
+      width: 910px;
+      font-family: 'Inter', sans-serif;
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.46;
+      color: var(--ink-soft);
+    }
+    .bl-intro strong {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .bl-triage {
+      position: absolute;
+      left: 900px;
+      top: 306px;
+      width: 900px;
+      padding-left: 20px;
+      border-left: 3px solid var(--amber);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 37px;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    .bl-plabel {
+      position: absolute;
+      top: 426px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      color: var(--ink-faint);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .bl-plabel-a {
+      left: 110px;
+    }
+    .bl-plabel-b {
+      left: 600px;
+      color: var(--forest);
+    }
+    .bl-plabel-c {
+      left: 1258px;
+    }
+    .bl-pills {
+      position: absolute;
+      left: 110px;
+      top: 468px;
+      width: 410px;
+    }
+    .bl-pill {
+      height: 84px;
+      padding: 9px 16px 8px;
+      background: #fffdf7;
+      border: 1px solid rgba(16, 31, 24, 0.22);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+    }
+    .bl-pill + .bl-pill {
+      margin-top: 10px;
+    }
+    .bl-ptag {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1.1;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .bl-pdot {
+      width: 10px;
+      height: 10px;
+      flex: none;
+      background: currentColor;
+    }
+    .bl-p-observed {
+      color: #46624a;
+    }
+    .bl-p-reported {
+      color: var(--amber-ink);
+    }
+    .bl-p-measured {
+      color: var(--forest);
+    }
+    .bl-p-missing {
+      color: #8f4329;
+    }
+    .bl-pval {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .bl-link {
+      position: absolute;
+      top: 650px;
+      height: 2px;
+    }
+    .bl-link1 {
+      left: 524px;
+      width: 72px;
+    }
+    .bl-link2 {
+      left: 1184px;
+      width: 72px;
+    }
+    .bl-link-in {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 31, 24, 0.42);
+      transform-origin: 0% 50%;
+    }
+    .bl-dot {
+      position: absolute;
+      left: -7px;
+      top: -6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .bl-core {
+      position: absolute;
+      left: 600px;
+      top: 468px;
+      width: 580px;
+      height: 366px;
+      padding: 26px 24px 22px;
+      border-radius: 12px;
+      background:
+        radial-gradient(520px 320px at 92% 0%, rgba(27, 70, 52, 0.95), rgba(27, 70, 52, 0) 72%),
+        var(--forest);
+      color: var(--ivory);
+    }
+    .bl-core-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 54px;
+    }
+    .bl-core-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bl-core-brand svg {
+      width: 44px;
+      height: 44px;
+      display: block;
+    }
+    .bl-core-name {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 58px;
+      line-height: 1;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+    }
+    .bl-core-mode {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--amber-soft);
+      text-transform: uppercase;
+    }
+    .bl-core-ver {
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      color: rgba(242, 235, 217, 0.7);
+    }
+    .bl-core-hr {
+      height: 1px;
+      margin: 14px 0 12px;
+      background: rgba(242, 235, 217, 0.22);
+      transform-origin: 0% 50%;
+    }
+    .bl-rrow {
+      display: flex;
+      align-items: center;
+      height: 43px;
+      font-family: 'Inter', sans-serif;
+      font-size: 28px;
+      line-height: 1.15;
+      color: var(--ivory);
+      white-space: nowrap;
+    }
+    .bl-rid {
+      width: 46px;
+      flex: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.02em;
+      color: var(--amber-soft);
+    }
+    .bl-arrow {
+      color: var(--amber-soft);
+    }
+    .bl-pcard,
+    .bl-scard {
+      position: absolute;
+      left: 1258px;
+      width: 552px;
+      background: #fffdf7;
+      border: 1px solid rgba(16, 31, 24, 0.22);
+      border-radius: 8px;
+    }
+    .bl-pcard {
+      top: 468px;
+      padding: 22px 24px 24px 32px;
+    }
+    .bl-scard {
+      top: 658px;
+      padding: 22px 24px 22px 32px;
+      background: var(--ivory);
+    }
+    .bl-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      border-radius: 8px 0 0 8px;
+      transform-origin: 50% 0%;
+    }
+    .bl-pcard .bl-bar {
+      background: var(--amber);
+    }
+    .bl-scard .bl-bar {
+      background: var(--moss);
+    }
+    .bl-otag {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.07em;
+      line-height: 1.15;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .bl-pcard .bl-otag {
+      color: var(--amber-ink);
+    }
+    .bl-scard .bl-otag {
+      color: var(--ink-soft);
+    }
+    .bl-otitle {
+      margin-top: 8px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .bl-pcard .bl-otitle {
+      font-size: 43px;
+    }
+    .bl-scard .bl-otitle {
+      font-size: 38px;
+    }
+    .bl-band {
+      position: absolute;
+      left: 110px;
+      top: 864px;
+      width: 1700px;
+      height: 1px;
+      background: rgba(16, 31, 24, 0.24);
+      transform-origin: 0% 50%;
+    }
+    .bl-nlabel {
+      position: absolute;
+      left: 110px;
+      top: 882px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      color: var(--amber-ink);
+      text-transform: uppercase;
+    }
+    .bl-note {
+      position: absolute;
+      right: 110px;
+      top: 878px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 34px;
+      line-height: 1.2;
+      color: var(--ink-soft);
+    }
+    .bl-check {
+      position: absolute;
+      top: 928px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .bl-c1 {
+      left: 110px;
+      width: 520px;
+    }
+    .bl-c2 {
+      left: 680px;
+      width: 530px;
+    }
+    .bl-c3 {
+      left: 1250px;
+      width: 560px;
+    }
+    .bl-cnum {
+      width: 46px;
+      flex: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1.32;
+      color: var(--amber-ink);
+    }
+    .bl-ctext {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 29px;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s4-blood" data-width="1920" data-height="1080">
+    <div class="bl-bg" data-layout-ignore></div>
+
+    <div id="s4-head" class="clip bl-head" data-start="0" data-duration="8.4" data-track-index="1">
+      <div class="bl-meta">
+        <span class="bl-meta-l">04 — Blood · the reasoning engine</span>
+        <span class="bl-meta-r">Sample plot · demo data</span>
+      </div>
+      <div class="bl-h2">
+        <span class="bl-l1">Evidence in.</span>
+        <span class="bl-line" data-layout-allow-overflow><span class="bl-l2-in bl-mid">Rules applied.</span></span>
+        <span class="bl-line" data-layout-allow-overflow><span class="bl-l3-in">Investigations out.</span></span>
+      </div>
+      <div class="bl-intro">
+        <strong>Blood</strong> is VYORA’s agricultural reasoning engine. It checks recorded evidence against fixed
+        rules for Bihar maize — no live AI model, no black-box diagnosis.
+      </div>
+      <div class="bl-triage">Investigation triage only — not a diagnosis or a calibrated probability.</div>
+    </div>
+
+    <div id="s4-flow" class="clip bl-flow" data-start="0" data-duration="8.4" data-track-index="2">
+      <div class="bl-plabel bl-plabel-a">01 · Evidence recorded</div>
+      <div class="bl-plabel bl-plabel-b">02 · Blood applies rules</div>
+      <div class="bl-plabel bl-plabel-c">03 · Investigations ranked</div>
+
+      <div class="bl-pills">
+        <div class="bl-pill">
+          <div class="bl-ptag bl-p-observed"><span class="bl-pdot"></span>Observed</div>
+          <div class="bl-pval">Yellowing, older leaves</div>
+        </div>
+        <div class="bl-pill">
+          <div class="bl-ptag bl-p-reported"><span class="bl-pdot"></span>Farmer-reported</div>
+          <div class="bl-pval">Standing water · 24 h</div>
+        </div>
+        <div class="bl-pill">
+          <div class="bl-ptag bl-p-measured"><span class="bl-pdot"></span>Measured</div>
+          <div class="bl-pval">Soil pH 8.2</div>
+        </div>
+        <div class="bl-pill">
+          <div class="bl-ptag bl-p-missing"><span class="bl-pdot"></span>Missing</div>
+          <div class="bl-pval">Root inspection depth</div>
+        </div>
+      </div>
+
+      <div class="bl-link bl-link1">
+        <div class="bl-link-in" data-layout-ignore></div>
+        <div class="bl-dot" data-layout-ignore></div>
+      </div>
+      <div class="bl-link bl-link2">
+        <div class="bl-link-in" data-layout-ignore></div>
+        <div class="bl-dot" data-layout-ignore></div>
+      </div>
+
+      <div class="bl-core">
+        <div class="bl-core-head">
+          <div class="bl-core-brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true" data-layout-ignore>
+              <path d="M16 3v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <path d="M16 11c-4.4 0-7-2.6-7.6-6 4.4 0 7.6 2 7.6 6Z" fill="currentColor" opacity=".9" />
+              <path d="M16 13.5c4.4 0 7-2.6 7.6-6-4.4 0-7.6 2-7.6 6Z" fill="currentColor" opacity=".6" />
+              <path d="M16 19c0 4.2-2.4 7.2-6 9M16 19c0 4.6 2.8 7.2 6.4 8.4M16 19v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75" />
+            </svg>
+            <span class="bl-core-name">BLOOD</span>
+          </div>
+          <span class="bl-core-mode">Deterministic</span>
+        </div>
+        <div class="bl-core-ver">VYORA-BIHAR-MAIZE-V1 · no live AI vision</div>
+        <div class="bl-core-hr" data-layout-ignore></div>
+        <div class="bl-rrow"><span class="bl-rid">R1</span><span>Water + yellowing <span class="bl-arrow">→</span> hypoxia first</span></div>
+        <div class="bl-rrow"><span class="bl-rid">R2</span><span>Leaf colour alone <span class="bl-arrow">→</span> no prescription</span></div>
+        <div class="bl-rrow"><span class="bl-rid">R3</span><span>No root inspection <span class="bl-arrow">→</span> mark missing</span></div>
+        <div class="bl-rrow"><span class="bl-rid">R4</span><span>Missing evidence <span class="bl-arrow">→</span> never fill the gap</span></div>
+      </div>
+
+      <div class="bl-pcard">
+        <span class="bl-bar" data-layout-ignore></span>
+        <div class="bl-otag">Primary investigation</div>
+        <div class="bl-otitle">Waterlogging / root-zone hypoxia in Bihar silt loam</div>
+      </div>
+      <div class="bl-scard">
+        <span class="bl-bar" data-layout-ignore></span>
+        <div class="bl-otag">Secondary differential</div>
+        <div class="bl-otitle">Early nitrogen deficiency</div>
+      </div>
+
+      <div class="bl-band" data-layout-ignore></div>
+      <div class="bl-nlabel">Next checks · no prescription</div>
+      <div class="bl-note">No pesticide or fertiliser prescription is generated.</div>
+      <div class="bl-check bl-c1">
+        <span class="bl-cnum">01</span>
+        <span class="bl-ctext">Ensure field drainage channels are cleared.</span>
+      </div>
+      <div class="bl-check bl-c2">
+        <span class="bl-cnum">02</span>
+        <span class="bl-ctext">Avoid nitrogen top-dressing until oxygenation improves.</span>
+      </div>
+      <div class="bl-check bl-c3">
+        <span class="bl-cnum">03</span>
+        <span class="bl-ctext">Inspect root structure at 15–30 cm.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      // Head: the first line is already on screen at frame 0.
+      tl.fromTo(".bl-l2-in", { yPercent: 112 }, { yPercent: 0, duration: 0.55, ease: "expo.out" }, 0.06);
+      tl.fromTo(".bl-l3-in", { yPercent: 112 }, { yPercent: 0, duration: 0.55, ease: "expo.out" }, 0.18);
+      tl.fromTo(".bl-intro", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.36);
+      tl.fromTo(".bl-triage", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 0.66);
+
+      // Stage labels and the four evidence cards.
+      tl.fromTo([".bl-plabel-a", ".bl-plabel-b", ".bl-plabel-c"], { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out", stagger: 0.1 }, 0.5);
+      gsap.utils.toArray(".bl-pill").forEach((pill, i) => {
+        tl.fromTo(pill, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 0.76 + i * 0.13);
+      });
+
+      // Connector 1: line draws, amber dot travels into Blood.
+      tl.fromTo(".bl-link1 .bl-link-in", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out" }, 1.5);
+      tl.fromTo(".bl-link1 .bl-dot", { x: 0, opacity: 0 }, { x: 68, opacity: 1, duration: 0.36, ease: "power2.in" }, 1.62);
+
+      // Blood card lands, then its four rules light up one at a time.
+      tl.fromTo(".bl-core", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 1.86);
+      tl.fromTo(".bl-core-hr", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 2.1);
+      gsap.utils.toArray(".bl-rrow").forEach((row, i) => {
+        tl.fromTo(row, { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.32, ease: "power2.out" }, 2.32 + i * 0.24);
+      });
+
+      // Connector 2: into the ranked investigations.
+      tl.fromTo(".bl-link2 .bl-link-in", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.out" }, 3.44);
+      tl.fromTo(".bl-link2 .bl-dot", { x: 0, opacity: 0 }, { x: 68, opacity: 1, duration: 0.34, ease: "power2.in" }, 3.54);
+
+      // Outputs.
+      tl.fromTo(".bl-pcard", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.76);
+      tl.fromTo(".bl-pcard .bl-bar", { scaleY: 0 }, { scaleY: 1, duration: 0.36, ease: "power2.out" }, 3.92);
+      tl.fromTo(".bl-scard", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.3);
+      tl.fromTo(".bl-scard .bl-bar", { scaleY: 0 }, { scaleY: 1, duration: 0.36, ease: "power2.out" }, 4.46);
+
+      // Next checks.
+      tl.fromTo(".bl-band", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.inOut" }, 4.86);
+      tl.fromTo([".bl-nlabel", ".bl-note"], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.08 }, 4.98);
+      gsap.utils.toArray(".bl-check").forEach((check, i) => {
+        tl.fromTo(check, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 5.2 + i * 0.14);
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s4-blood"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

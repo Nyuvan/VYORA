@@ -1,0 +1,282 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      --ivory: var(--brand-ivory, #f2ebd9);
+      --ink: var(--brand-ink, #101f18);
+      --forest-deep: var(--brand-forest-deep, #0a1d16);
+      --forest-mid: #1b4634;
+      --amber-soft: var(--brand-amber-soft, #d9a758);
+      --sage: #a8bd97;
+      --sage-pale: #cfdcbf;
+      font-family: 'Inter', sans-serif;
+      color: var(--ivory);
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    .lg-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1000px 780px at 90% 6%, rgba(27, 70, 52, 0.8), rgba(27, 70, 52, 0) 70%),
+        radial-gradient(760px 560px at 0% 100%, rgba(169, 118, 31, 0.16), rgba(169, 118, 31, 0) 70%),
+        var(--forest-deep);
+    }
+    .lg-left,
+    .lg-right {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .lg-label {
+      position: absolute;
+      left: 110px;
+      top: 94px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      line-height: 1.2;
+      color: var(--amber-soft);
+      text-transform: uppercase;
+    }
+    .lg-h2 {
+      position: absolute;
+      left: 110px;
+      top: 150px;
+      width: 600px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 104px;
+      line-height: 0.98;
+      letter-spacing: -0.018em;
+      color: var(--ivory);
+    }
+    .lg-l1 {
+      display: block;
+    }
+    .lg-line {
+      display: block;
+      overflow: hidden;
+      padding: 0 0.06em 0.06em 0;
+      margin-bottom: -0.06em;
+    }
+    .lg-line > span {
+      display: block;
+    }
+    .lg-prov {
+      font-style: italic;
+      color: var(--amber-soft);
+    }
+    .lg-body {
+      position: absolute;
+      left: 110px;
+      top: 520px;
+      width: 548px;
+      font-family: 'Inter', sans-serif;
+      font-size: 31px;
+      font-weight: 400;
+      line-height: 1.42;
+      color: rgba(242, 235, 217, 0.8);
+    }
+    .lg-quote {
+      position: absolute;
+      left: 110px;
+      top: 742px;
+      width: 600px;
+      padding-left: 26px;
+      border-left: 4px solid var(--amber-soft);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 52px;
+      line-height: 1.12;
+      color: var(--ivory);
+    }
+    .lg-attrib {
+      position: absolute;
+      left: 140px;
+      top: 886px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: rgba(242, 235, 217, 0.6);
+      text-transform: uppercase;
+    }
+    .lg-head {
+      position: absolute;
+      left: 760px;
+      top: 174px;
+      width: 1060px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: rgba(242, 235, 217, 0.56);
+      text-transform: uppercase;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(242, 235, 217, 0.24);
+    }
+    .lg-rows {
+      position: absolute;
+      left: 760px;
+      top: 228px;
+      width: 1060px;
+    }
+    .lg-row {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      height: 90px;
+      border-bottom: 1px solid rgba(242, 235, 217, 0.16);
+    }
+    .lg-tagcell {
+      width: 300px;
+      flex: none;
+    }
+    .lg-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      padding: 0 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      text-transform: uppercase;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .lg-c-observed {
+      border: 1.5px solid var(--sage);
+      color: var(--sage-pale);
+    }
+    .lg-c-reported {
+      border: 1.5px solid var(--amber-soft);
+      color: #e8c07a;
+    }
+    .lg-c-measured {
+      background: var(--sage-pale);
+      border: 1.5px solid var(--sage-pale);
+      color: var(--forest-deep);
+    }
+    .lg-c-inferred {
+      background: rgba(217, 167, 88, 0.16);
+      border: 1.5px solid var(--amber-soft);
+      color: var(--ivory);
+    }
+    .lg-c-illustrative {
+      border: 1.5px dotted #b69770;
+      color: #dcc2a0;
+    }
+    .lg-c-missing {
+      border: 1.5px dotted #e08d6f;
+      color: #f0b39c;
+    }
+    .lg-val {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 37px;
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--ivory);
+      white-space: nowrap;
+    }
+    .lg-note {
+      position: absolute;
+      left: 760px;
+      top: 818px;
+      width: 1060px;
+      font-family: 'Inter', sans-serif;
+      font-size: 29px;
+      line-height: 1.4;
+      color: rgba(242, 235, 217, 0.66);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s3-ledger" data-width="1920" data-height="1080">
+    <div class="lg-bg" data-layout-ignore></div>
+
+    <div id="s3-left" class="clip lg-left" data-start="0" data-duration="6.4" data-track-index="1">
+      <div class="lg-label">03 — Provenance</div>
+      <div class="lg-h2">
+        <span class="lg-l1">Every claim</span>
+        <span class="lg-line" data-layout-allow-overflow><span class="lg-l2-in">carries its</span></span>
+        <span class="lg-line" data-layout-allow-overflow><span class="lg-l3-in lg-prov">provenance.</span></span>
+      </div>
+      <div class="lg-body">A yellow leaf, a farmer’s report, a lab reading: VYORA labels what kind of knowing each one is.</div>
+      <div class="lg-quote">“The leaf photo is not a soil test.”</div>
+      <div class="lg-attrib">— VYORA root-zone record</div>
+    </div>
+
+    <div id="s3-right" class="clip lg-right" data-start="0" data-duration="6.4" data-track-index="2">
+      <div class="lg-head">
+        <span>Provenance class</span>
+        <span>Example in the sample record</span>
+      </div>
+      <div class="lg-rows">
+        <div class="lg-row">
+          <div class="lg-tagcell"><span class="lg-chip lg-c-observed">Observed</span></div>
+          <div class="lg-val">Yellowing on lower, older leaves.</div>
+        </div>
+        <div class="lg-row">
+          <div class="lg-tagcell"><span class="lg-chip lg-c-reported">Farmer-reported</span></div>
+          <div class="lg-val">Standing water, 24 hours; heavy rain.</div>
+        </div>
+        <div class="lg-row">
+          <div class="lg-tagcell"><span class="lg-chip lg-c-measured">Measured</span></div>
+          <div class="lg-val">Soil pH 8.2 — one lab reading.</div>
+        </div>
+        <div class="lg-row">
+          <div class="lg-tagcell"><span class="lg-chip lg-c-inferred">Inferred</span></div>
+          <div class="lg-val">Root-zone hypoxia — ranked, not diagnosed.</div>
+        </div>
+        <div class="lg-row">
+          <div class="lg-tagcell"><span class="lg-chip lg-c-illustrative">Illustrative</span></div>
+          <div class="lg-val">Subsoil below 25 cm — a schematic.</div>
+        </div>
+        <div class="lg-row">
+          <div class="lg-tagcell"><span class="lg-chip lg-c-missing">Missing</span></div>
+          <div class="lg-val">Root inspection, lateral root colour.</div>
+        </div>
+      </div>
+      <div class="lg-note">Every entry in plot “nabo” carries one of these labels.</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(".lg-l2-in", { yPercent: 112 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.06);
+      tl.fromTo(".lg-l3-in", { yPercent: 112 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.2);
+      tl.fromTo(".lg-body", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.42);
+
+      // Six provenance classes land one after another, like entries in a ledger.
+      const rowTimes = [0.5, 0.92, 1.34, 1.76, 2.18, 2.6];
+      gsap.utils.toArray(".lg-row").forEach((row, i) => {
+        tl.fromTo(row, { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, rowTimes[i]);
+        const chip = row.querySelector(".lg-chip");
+        tl.fromTo(chip, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, rowTimes[i] + 0.08);
+      });
+      tl.fromTo(".lg-head", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.25);
+      tl.fromTo(".lg-note", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.0);
+
+      // The line that matters lands after the ledger is complete.
+      tl.fromTo(".lg-quote", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 3.1);
+      tl.fromTo(".lg-attrib", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 3.35);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s3-ledger"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

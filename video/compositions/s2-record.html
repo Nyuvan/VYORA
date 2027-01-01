@@ -1,0 +1,305 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      --ivory: var(--brand-ivory, #f2ebd9);
+      --ivory-soft: #ece4cf;
+      --ivory-deep: #e2d8bd;
+      --ink: var(--brand-ink, #101f18);
+      --ink-soft: #3b4b41;
+      --ink-faint: #6b7a6f;
+      --forest: var(--brand-forest, #12362a);
+      --forest-mid: #1b4634;
+      --forest-deep: var(--brand-forest-deep, #0a1d16);
+      --moss: #5c7a57;
+      --amber: var(--brand-amber, #a9761f);
+      --amber-ink: #7d5510;
+      --amber-soft: var(--brand-amber-soft, #d9a758);
+      --line: rgba(16, 31, 24, 0.16);
+      font-family: 'Inter', sans-serif;
+      color: var(--ink);
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    .rc-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(900px 700px at 96% 4%, rgba(217, 167, 88, 0.22), rgba(217, 167, 88, 0) 70%),
+        var(--ivory-soft);
+    }
+    .rc-copy,
+    .rc-ui,
+    .rc-cover,
+    .rc-wipe {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .rc-label {
+      position: absolute;
+      left: 120px;
+      top: 94px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      line-height: 1.2;
+      color: var(--amber-ink);
+      text-transform: uppercase;
+    }
+    .rc-h2 {
+      position: absolute;
+      left: 120px;
+      top: 152px;
+      width: 640px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 94px;
+      line-height: 0.99;
+      letter-spacing: -0.018em;
+      color: var(--ink);
+    }
+    .rc-l1 {
+      display: block;
+    }
+    .rc-line {
+      display: block;
+      overflow: hidden;
+      padding: 0 0.06em 0.06em 0;
+      margin-bottom: -0.06em;
+    }
+    .rc-line > span {
+      display: block;
+    }
+    .rc-sub {
+      position: absolute;
+      left: 120px;
+      top: 462px;
+      width: 610px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 31px;
+      line-height: 1.36;
+      color: var(--ink-soft);
+    }
+    .rc-chips {
+      position: absolute;
+      left: 120px;
+      top: 574px;
+      width: 620px;
+    }
+    .rc-chip {
+      padding: 11px 0 12px;
+      border-top: 1px solid rgba(16, 31, 24, 0.2);
+    }
+    .rc-chip-tag {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+    .rc-chip-dot {
+      width: 12px;
+      height: 12px;
+      flex: none;
+      background: currentColor;
+    }
+    .rc-tag-observed {
+      color: #46624a;
+    }
+    .rc-tag-reported {
+      color: var(--amber-ink);
+    }
+    .rc-tag-measured {
+      color: var(--forest);
+    }
+    .rc-chip-val {
+      margin-top: 3px;
+      padding-left: 24px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 32px;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+    .rc-back {
+      position: absolute;
+      left: 780px;
+      top: 152px;
+      width: 1024px;
+      height: 576px;
+      border-radius: 16px;
+      background: var(--forest-deep);
+      box-shadow: 0 44px 90px rgba(10, 29, 22, 0.3);
+    }
+    .rc-video {
+      position: absolute;
+      left: 768px;
+      top: 140px;
+      width: 1024px;
+      height: 576px;
+      object-fit: cover;
+      border-radius: 14px;
+      z-index: 2;
+    }
+    .rc-edge {
+      position: absolute;
+      left: 768px;
+      top: 140px;
+      width: 1024px;
+      height: 576px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(16, 31, 24, 0.34);
+      z-index: 3;
+    }
+    .rc-cover-in {
+      position: absolute;
+      left: 768px;
+      top: 140px;
+      width: 1024px;
+      height: 576px;
+      border-radius: 14px;
+      background: var(--forest-deep);
+      z-index: 4;
+    }
+    .rc-strip {
+      position: absolute;
+      left: 768px;
+      top: 748px;
+      width: 1024px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: var(--ink-faint);
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+    .rc-strip-r {
+      color: var(--ink-faint);
+    }
+    .rc-track {
+      position: absolute;
+      left: 768px;
+      top: 738px;
+      width: 1024px;
+      height: 3px;
+      background: rgba(16, 31, 24, 0.16);
+      z-index: 3;
+    }
+    .rc-track-in {
+      position: absolute;
+      inset: 0;
+      background: var(--amber);
+      transform-origin: 0% 50%;
+    }
+    .rc-wipe-in {
+      position: absolute;
+      inset: 0;
+      background: var(--forest-deep);
+      z-index: 9;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2-record" data-width="1920" data-height="1080">
+    <div class="rc-bg" data-layout-ignore></div>
+    <div class="rc-back" data-layout-ignore></div>
+
+    <div id="s2-copy" class="clip rc-copy" data-start="0" data-duration="7.6" data-track-index="1">
+      <div class="rc-label">02 — Record the evidence</div>
+      <div class="rc-h2">
+        <span class="rc-l1">Start with</span>
+        <span class="rc-line" data-layout-allow-overflow><span class="rc-l2-in">what the field</span></span>
+        <span class="rc-line" data-layout-allow-overflow><span class="rc-l3-in">shows.</span></span>
+      </div>
+      <div class="rc-sub">No leaf photo, no lab guess. Record what is there.</div>
+      <div class="rc-chips">
+        <div class="rc-chip">
+          <div class="rc-chip-tag rc-tag-observed"><span class="rc-chip-dot"></span>Observed</div>
+          <div class="rc-chip-val">Yellowing on lower, older leaves</div>
+        </div>
+        <div class="rc-chip">
+          <div class="rc-chip-tag rc-tag-reported"><span class="rc-chip-dot"></span>Farmer-reported</div>
+          <div class="rc-chip-val">Heavy rain, slow drainage</div>
+        </div>
+        <div class="rc-chip">
+          <div class="rc-chip-tag rc-tag-reported"><span class="rc-chip-dot"></span>Farmer-reported</div>
+          <div class="rc-chip-val">Standing water · 24 hours</div>
+        </div>
+        <div class="rc-chip">
+          <div class="rc-chip-tag rc-tag-measured"><span class="rc-chip-dot"></span>Measured</div>
+          <div class="rc-chip-val">Soil pH 8.2</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s2-ui" class="clip rc-ui" data-start="0" data-duration="7.6" data-track-index="2">
+      <div class="rc-edge" data-layout-ignore></div>
+      <div class="rc-track" data-layout-ignore><div class="rc-track-in"></div></div>
+      <div class="rc-strip">
+        <span class="rc-strip-l">Real VYORA capture</span>
+        <span class="rc-strip-r">Sample plot · demo data</span>
+      </div>
+    </div>
+
+    <video
+      id="s2-video"
+      class="clip rc-video"
+      data-start="0"
+      data-duration="7.6"
+      data-track-index="3"
+      src="assets/footage/record.mp4"
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <div id="s2-cover" class="clip rc-cover" data-start="0" data-duration="0.9" data-track-index="4">
+      <div class="rc-cover-in" data-layout-ignore></div>
+    </div>
+
+    <div id="s2-wipe" class="clip rc-wipe" data-start="7.2" data-duration="0.4" data-track-index="5">
+      <div class="rc-wipe-in" data-layout-ignore></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      // Left column: headline and evidence arrive with the form actions in the capture.
+      tl.fromTo(".rc-l2-in", { yPercent: 112 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.06);
+      tl.fromTo(".rc-l3-in", { yPercent: 112 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.2);
+      tl.fromTo(".rc-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.5);
+
+      const chipTimes = [0.82, 1.62, 2.5, 3.42];
+      gsap.utils.toArray(".rc-chip").forEach((chip, i) => {
+        tl.fromTo(chip, { opacity: 0, x: -22 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, chipTimes[i]);
+      });
+
+      // Footage window: curtain slides off toward the right, then the capture plays untouched.
+      tl.fromTo(".rc-cover-in", { scaleX: 1, transformOrigin: "100% 50%" }, { scaleX: 0, duration: 0.75, ease: "expo.inOut" }, 0.12);
+      tl.fromTo(".rc-track-in", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 7.45, ease: "none" }, 0);
+      tl.fromTo(".rc-strip", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.7);
+
+      // Forest-deep panel floods leftward to hand the film to the provenance ledger.
+      tl.fromTo(".rc-wipe-in", { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, duration: 0.4, ease: "power3.inOut" }, 7.2);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s2-record"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

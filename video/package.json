@@ -1,0 +1,11 @@
+{
+  "name": "vyora-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node /Users/ny/.config/opencode/skills/hyperframes/scripts/plugin-cli.mjs preview",
+    "check": "node /Users/ny/.config/opencode/skills/hyperframes/scripts/plugin-cli.mjs check",
+    "render": "node /Users/ny/.config/opencode/skills/hyperframes/scripts/plugin-cli.mjs render --quality looks -o renders/vyora-film.mp4",
+    "footage": "python3 scripts/extract_footage.py"
+  }
+}

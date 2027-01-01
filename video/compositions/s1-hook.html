@@ -1,0 +1,291 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      --ivory: var(--brand-ivory, #f2ebd9);
+      --ink: var(--brand-ink, #101f18);
+      --ink-soft: #3b4b41;
+      --ink-faint: #6b7a6f;
+      --forest: var(--brand-forest, #12362a);
+      --moss: #5c7a57;
+      --sage: #a8bd97;
+      --amber-ink: #7d5510;
+      --amber-soft: var(--brand-amber-soft, #d9a758);
+      --line: rgba(16, 31, 24, 0.16);
+      font-family: 'Inter', sans-serif;
+      color: var(--ink);
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    .hk-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1180px 840px at 84% 26%, rgba(217, 167, 88, 0.3), rgba(217, 167, 88, 0) 68%),
+        radial-gradient(900px 700px at 6% 98%, rgba(168, 189, 151, 0.24), rgba(168, 189, 151, 0) 70%),
+        var(--ivory);
+    }
+    .hk-top,
+    .hk-head,
+    .hk-leaf,
+    .hk-foot {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .hk-brand {
+      position: absolute;
+      left: 140px;
+      top: 64px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: var(--forest);
+    }
+    .hk-mark {
+      width: 52px;
+      height: 52px;
+      display: block;
+    }
+    .hk-word {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: 44px;
+      letter-spacing: 0.2em;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .hk-brand-note {
+      margin-left: 10px;
+      padding-left: 26px;
+      border-left: 1px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      line-height: 1.2;
+      color: var(--ink-faint);
+      text-transform: uppercase;
+    }
+    .hk-index {
+      position: absolute;
+      right: 140px;
+      top: 76px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      color: var(--ink-faint);
+      text-transform: uppercase;
+    }
+    .hk-head {
+      left: 140px;
+      top: 226px;
+      right: auto;
+      bottom: auto;
+      width: 1640px;
+    }
+    .hk-h1 {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 160px;
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .hk-l1 {
+      display: block;
+      padding-right: 0.08em;
+    }
+    .hk-line {
+      display: block;
+      overflow: hidden;
+      padding: 0 0.08em 0.07em 0;
+      margin-bottom: -0.07em;
+    }
+    .hk-line > span {
+      display: block;
+      transform-origin: 0% 100%;
+    }
+    .hk-fact {
+      position: relative;
+      display: inline-block;
+      padding: 0 0.06em 0 0.02em;
+      margin-left: -0.02em;
+    }
+    .hk-marker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0.13em;
+      height: 0.3em;
+      background: var(--amber-soft);
+      z-index: 0;
+      transform-origin: 0% 50%;
+      border-radius: 2px;
+    }
+    .hk-fact-txt {
+      position: relative;
+      z-index: 1;
+    }
+    .hk-l3 {
+      margin-top: 46px;
+      max-width: 1280px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: 78px;
+      line-height: 1.12;
+      letter-spacing: -0.004em;
+      color: var(--ink-soft);
+    }
+    .hk-l3 em {
+      font-style: italic;
+    }
+    .hk-w {
+      display: inline-block;
+    }
+    .hk-leaf-svg {
+      position: absolute;
+      left: 1478px;
+      top: 104px;
+      width: 348px;
+      height: 480px;
+      overflow: visible;
+    }
+    .hk-leaf path {
+      fill: none;
+      stroke: var(--moss);
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 0.72;
+      vector-effect: non-scaling-stroke;
+    }
+    .hk-leaf .hk-leaf-fill {
+      fill: rgba(168, 189, 151, 0.2);
+      stroke: none;
+      opacity: 0;
+      stroke-dasharray: none;
+    }
+    .hk-foot {
+      position: absolute;
+      inset: 0;
+    }
+    .hk-rule {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      top: 922px;
+      height: 1px;
+      background: var(--line);
+      transform-origin: 0% 50%;
+    }
+    .hk-foot-l {
+      position: absolute;
+      left: 140px;
+      top: 946px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 42px;
+      line-height: 1.2;
+      color: var(--ink-soft);
+    }
+    .hk-foot-r {
+      position: absolute;
+      right: 140px;
+      top: 956px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      color: var(--ink-faint);
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s1-hook" data-width="1920" data-height="1080">
+    <div class="hk-bg" data-layout-ignore></div>
+
+    <div id="s1-top" class="clip hk-top" data-start="0" data-duration="4.6" data-track-index="1">
+      <div class="hk-brand">
+        <svg class="hk-mark" viewBox="0 0 32 32" aria-hidden="true" data-layout-ignore>
+          <path d="M16 3v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          <path d="M16 11c-4.4 0-7-2.6-7.6-6 4.4 0 7.6 2 7.6 6Z" fill="currentColor" opacity=".85" />
+          <path d="M16 13.5c4.4 0 7-2.6 7.6-6-4.4 0-7.6 2-7.6 6Z" fill="currentColor" opacity=".55" />
+          <path d="M16 19c0 4.2-2.4 7.2-6 9M16 19c0 4.6 2.8 7.2 6.4 8.4M16 19v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".7" />
+        </svg>
+        <span class="hk-word">VYORA</span>
+        <span class="hk-brand-note">Agricultural intelligence</span>
+      </div>
+      <div class="hk-index">01 / 09</div>
+    </div>
+
+    <div id="s1-head" class="clip hk-head" data-start="0" data-duration="4.6" data-track-index="2">
+      <div class="hk-h1">
+        <div class="hk-l1">A yellow leaf</div>
+        <div class="hk-line" data-layout-allow-overflow>
+          <span class="hk-l2-in">is <span class="hk-fact"><span class="hk-marker" aria-hidden="true" data-layout-ignore></span><span class="hk-fact-txt">a fact.</span></span></span>
+        </div>
+      </div>
+      <div class="hk-l3">
+        <span class="hk-w">“<em>Nitrogen</em></span>
+        <span class="hk-w"><em>deficiency</em>”</span>
+        <span class="hk-w">is</span>
+        <span class="hk-w">a</span>
+        <span class="hk-w">guess</span><br />
+        <span class="hk-w">wearing</span>
+        <span class="hk-w">a</span>
+        <span class="hk-w">lab</span>
+        <span class="hk-w">coat.</span>
+      </div>
+    </div>
+
+    <div id="s1-leaf" class="clip hk-leaf" data-start="0" data-duration="4.6" data-track-index="3">
+      <svg class="hk-leaf-svg" viewBox="0 0 340 480" aria-hidden="true" data-layout-ignore>
+        <path class="hk-leaf-fill" d="M56 438 C 30 300 84 140 290 36 C 306 210 226 366 56 438 Z" />
+        <path class="hk-leaf-outline" pathLength="1" d="M56 438 C 30 300 84 140 290 36 C 306 210 226 366 56 438 Z" />
+        <path pathLength="1" d="M56 438 C 120 320 190 190 290 36" />
+        <path pathLength="1" d="M118 300 C 170 300 215 322 246 356" />
+        <path pathLength="1" d="M158 224 C 204 220 242 238 268 268" />
+        <path pathLength="1" d="M198 152 C 234 148 262 160 282 180" />
+        <path pathLength="1" d="M192 254 C 164 238 140 214 124 188" />
+      </svg>
+    </div>
+
+    <div id="s1-foot" class="clip hk-foot" data-start="0" data-duration="4.6" data-track-index="4">
+      <div class="hk-rule" data-layout-ignore></div>
+      <div class="hk-foot-l">What VYORA can — and will not — claim.</div>
+      <div class="hk-foot-r">Sample plot · demo data</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      // Line one is already on screen at frame 0; line two lands with the marker sweep.
+      tl.fromTo(".hk-l2-in", { yPercent: 115 }, { yPercent: 0, duration: 0.65, ease: "expo.out" }, 0.10);
+      tl.fromTo(".hk-marker", { scaleX: 0, rotation: -1.4 }, { scaleX: 1, rotation: -1.4, duration: 0.5, ease: "power3.out" }, 0.34);
+
+      // Word-by-word arrival from light to ink, no translation.
+      tl.fromTo(".hk-w", { opacity: 0 }, { opacity: 1, duration: 0.32, ease: "power2.out", stagger: 0.07 }, 1.0);
+
+      // Botanical leaf sketch draws on behind the type.
+      tl.fromTo(".hk-leaf path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut", stagger: 0.1 }, 0.7);
+      tl.fromTo(".hk-leaf-fill", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power1.out" }, 1.5);
+
+      tl.fromTo(".hk-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.inOut" }, 0.55);
+      tl.fromTo(".hk-foot-l", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.95);
+      tl.fromTo(".hk-foot-r", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 1.1);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s1-hook"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

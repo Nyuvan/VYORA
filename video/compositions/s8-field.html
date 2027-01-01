@@ -1,0 +1,333 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      --ivory: var(--brand-ivory, #f2ebd9);
+      --ink: var(--brand-ink, #101f18);
+      --forest: var(--brand-forest, #12362a);
+      --forest-deep: var(--brand-forest-deep, #0a1d16);
+      --forest-black: #06130e;
+      --forest-mid: #1b4634;
+      --panel: #0e241c;
+      --amber-soft: var(--brand-amber-soft, #d9a758);
+      font-family: 'Inter', sans-serif;
+      color: var(--ivory);
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    .fd-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1080px 760px at 8% 0%, rgba(27, 70, 52, 0.85), rgba(27, 70, 52, 0) 70%),
+        radial-gradient(860px 640px at 100% 100%, rgba(169, 118, 31, 0.16), rgba(169, 118, 31, 0) 70%),
+        var(--forest-deep);
+    }
+    .fd-top,
+    .fd-ui,
+    .fd-shut,
+    .fd-cover {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .fd-meta {
+      position: absolute;
+      left: 110px;
+      top: 80px;
+      right: 110px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .fd-meta-l {
+      font-weight: 700;
+      color: var(--amber-soft);
+    }
+    .fd-meta-r {
+      color: rgba(242, 235, 217, 0.64);
+    }
+    .fd-h1 {
+      position: absolute;
+      left: 110px;
+      top: 124px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 102px;
+      line-height: 1;
+      letter-spacing: -0.018em;
+      color: var(--ivory);
+      white-space: nowrap;
+    }
+    .fd-hl {
+      font-style: italic;
+      color: var(--amber-soft);
+    }
+    .fd-sub {
+      position: absolute;
+      left: 110px;
+      top: 244px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 38px;
+      line-height: 1.2;
+      color: rgba(242, 235, 217, 0.82);
+      white-space: nowrap;
+    }
+    .fd-panel {
+      position: absolute;
+      left: 140px;
+      top: 326px;
+      width: 1640px;
+      height: 540px;
+      border-radius: 14px;
+      background: var(--panel);
+      z-index: 1;
+    }
+    .fd-feature {
+      position: absolute;
+      top: 142px;
+      width: 460px;
+    }
+    .fd-f1 {
+      left: 52px;
+    }
+    .fd-f2 {
+      left: 592px;
+    }
+    .fd-f3 {
+      left: 1132px;
+    }
+    .fd-fnum {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      color: var(--amber-soft);
+    }
+    .fd-ftitle {
+      margin-top: 14px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 56px;
+      line-height: 1.05;
+      letter-spacing: -0.012em;
+      color: var(--ivory);
+    }
+    .fd-fdesc {
+      margin-top: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 29px;
+      font-weight: 400;
+      line-height: 1.36;
+      color: rgba(242, 235, 217, 0.8);
+    }
+    .fd-vdiv {
+      position: absolute;
+      top: 64px;
+      width: 1px;
+      height: 412px;
+      background: rgba(242, 235, 217, 0.18);
+      transform-origin: 50% 0%;
+    }
+    .fd-v1 {
+      left: 548px;
+    }
+    .fd-v2 {
+      left: 1088px;
+    }
+    .fd-back {
+      position: absolute;
+      left: 152px;
+      top: 338px;
+      width: 1640px;
+      height: 540px;
+      border-radius: 16px;
+      background: var(--forest-black);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.4);
+    }
+    .fd-video {
+      position: absolute;
+      left: 140px;
+      top: 326px;
+      width: 1640px;
+      height: 540px;
+      object-fit: cover;
+      border-radius: 14px;
+      z-index: 2;
+    }
+    .fd-edge {
+      position: absolute;
+      left: 140px;
+      top: 326px;
+      width: 1640px;
+      height: 540px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(242, 235, 217, 0.26);
+      z-index: 3;
+    }
+    .fd-cover-in {
+      position: absolute;
+      left: 140px;
+      top: 326px;
+      width: 1640px;
+      height: 540px;
+      border-radius: 14px;
+      background: var(--forest-deep);
+      z-index: 4;
+    }
+    .fd-shut-in {
+      position: absolute;
+      left: 140px;
+      top: 326px;
+      width: 1640px;
+      height: 540px;
+      border-radius: 14px;
+      background: var(--panel);
+      z-index: 6;
+    }
+    .fd-cap {
+      position: absolute;
+      left: 140px;
+      top: 890px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: rgba(242, 235, 217, 0.68);
+      text-transform: uppercase;
+    }
+    .fd-cap-r {
+      position: absolute;
+      right: 140px;
+      top: 890px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: rgba(242, 235, 217, 0.68);
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s8-field" data-width="1920" data-height="1080">
+    <div class="fd-bg" data-layout-ignore></div>
+    <div class="fd-back" data-layout-ignore></div>
+
+    <div id="s8-top" class="clip fd-top" data-start="0" data-duration="6.6" data-track-index="1">
+      <div class="fd-meta">
+        <span class="fd-meta-l">08 — Built for the field</span>
+        <span class="fd-meta-r">Kharif maize · Bihar</span>
+      </div>
+      <div class="fd-h1">Built first for <span class="fd-hl">Kharif maize.</span></div>
+      <div class="fd-sub">On the alluvial plains of Bihar — English and Hindi, on the phone, in the field.</div>
+    </div>
+
+    <!-- The footage window keeps its frame and becomes the three-feature panel. -->
+    <div class="fd-panel">
+      <div class="fd-vdiv fd-v1" data-layout-ignore></div>
+      <div class="fd-vdiv fd-v2" data-layout-ignore></div>
+      <div class="fd-feature fd-f1">
+        <div class="fd-fnum">01</div>
+        <div class="fd-ftitle">Bilingual UI</div>
+        <div class="fd-fdesc">English and Hindi. Switch in one tap.</div>
+      </div>
+      <div class="fd-feature fd-f2">
+        <div class="fd-fnum">02</div>
+        <div class="fd-ftitle">Mobile-first</div>
+        <div class="fd-fdesc">Built for a phone in the field.</div>
+      </div>
+      <div class="fd-feature fd-f3">
+        <div class="fd-fnum">03</div>
+        <div class="fd-ftitle">Owner-scoped</div>
+        <div class="fd-fdesc">Private photos. Records scoped to you.</div>
+      </div>
+    </div>
+
+    <div id="s8-ui" class="clip fd-ui" data-start="0" data-duration="6.6" data-track-index="2">
+      <div class="fd-edge" data-layout-ignore></div>
+    </div>
+
+    <video
+      id="s8-video-hi" data-hf-media-start-basis="local"
+      class="clip fd-video"
+      data-start="0.5"
+      data-duration="1.55"
+      data-track-index="3"
+      src="assets/footage/hindi-hero.mp4"
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <video
+      id="s8-video-en" data-hf-media-start-basis="local"
+      class="clip fd-video"
+      data-start="2.05"
+      data-duration="1.25"
+      data-track-index="4"
+      data-playback-rate="0.8"
+      src="assets/footage/english-hero.mp4"
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <div id="s8-cover" class="clip fd-cover" data-start="0" data-duration="0.9" data-track-index="5">
+      <div class="fd-cover-in" data-layout-ignore></div>
+    </div>
+
+    <div id="s8-shut-close" class="clip fd-shut" data-start="3.3" data-duration="0.18" data-track-index="6">
+      <div class="fd-shut-in fd-shut-a" data-layout-ignore></div>
+    </div>
+    <div id="s8-shut-open" class="clip fd-shut" data-start="3.48" data-duration="0.22" data-track-index="7">
+      <div class="fd-shut-in fd-shut-b" data-layout-ignore></div>
+    </div>
+
+    <div id="s8-capA" class="clip fd-ui" data-start="0.55" data-duration="2.95" data-track-index="8">
+      <div class="fd-cap fd-cap-a">Real homepage capture · Hindi / English switch</div>
+      <div class="fd-cap-r">Sample plot · demo data</div>
+    </div>
+    <div id="s8-capB" class="clip fd-ui" data-start="3.55" data-duration="3.05" data-track-index="9">
+      <div class="fd-cap fd-cap-b">One record. Two languages. A phone in the field.</div>
+      <div class="fd-cap-r">Built in Bihar</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(".fd-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.16);
+
+      // Window reveal; Hindi bands play, then cut to the English band in the same frame.
+      tl.fromTo(".fd-cover-in", { scaleY: 1, transformOrigin: "50% 100%" }, { scaleY: 0, duration: 0.55, ease: "expo.inOut" }, 0.2);
+      tl.fromTo(".fd-cap-a", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.5);
+
+      // Panel swap: shutter closes over the footage, opens on the feature panel.
+      tl.fromTo(".fd-shut-a", { scaleY: 0, transformOrigin: "50% 0%" }, { scaleY: 1, duration: 0.18, ease: "power2.in" }, 3.3);
+      tl.fromTo(".fd-shut-b", { scaleY: 1, transformOrigin: "50% 100%" }, { scaleY: 0, duration: 0.22, ease: "power2.out" }, 3.48);
+
+      // Features arrive as the panel opens.
+      tl.fromTo([".fd-v1", ".fd-v2"], { scaleY: 0 }, { scaleY: 1, duration: 0.55, ease: "power3.inOut", stagger: 0.1 }, 3.55);
+      gsap.utils.toArray(".fd-feature").forEach((feature, i) => {
+        tl.fromTo(feature, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.62 + i * 0.12);
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s8-field"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

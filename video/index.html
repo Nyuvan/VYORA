@@ -1,0 +1,189 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"brand-ivory","type":"color","label":"Ivory","default":"#f2ebd9"},
+    {"id":"brand-paper","type":"color","label":"Paper","default":"#f8f4e8"},
+    {"id":"brand-ink","type":"color","label":"Ink","default":"#101f18"},
+    {"id":"brand-forest","type":"color","label":"Forest","default":"#12362a"},
+    {"id":"brand-forest-deep","type":"color","label":"Forest deep","default":"#0a1d16"},
+    {"id":"brand-amber","type":"color","label":"Amber","default":"#a9761f"},
+    {"id":"brand-amber-soft","type":"color","label":"Amber soft","default":"#d9a758"},
+    {"id":"brand-rust","type":"color","label":"Rust","default":"#94472b"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>VYORA — A yellow leaf is a fact</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--brand-forest-deep, #0a1d16);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--brand-forest-deep, #0a1d16);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="62.4"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- 01 · 0.0–4.6   Hook: a yellow leaf is a fact -->
+      <div
+        id="s1-hook"
+        data-composition-id="s1-hook"
+        data-composition-src="compositions/s1-hook.html"
+        data-start="0"
+        data-duration="4.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 02 · 4.6–12.2   Record: start with what the field shows -->
+      <div
+        id="s2-record"
+        data-composition-id="s2-record"
+        data-composition-src="compositions/s2-record.html"
+        data-start="4.6"
+        data-duration="7.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 03 · 12.2–18.6   Provenance ledger -->
+      <div
+        id="s3-ledger"
+        data-composition-id="s3-ledger"
+        data-composition-src="compositions/s3-ledger.html"
+        data-start="12.2"
+        data-duration="6.4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 04 · 18.6–27.0   Blood: evidence in, rules applied, investigations out -->
+      <div
+        id="s4-blood"
+        data-composition-id="s4-blood"
+        data-composition-src="compositions/s4-blood.html"
+        data-start="18.6"
+        data-duration="8.4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 05 · 27.0–33.8   Root-zone cross-section (real footage, held slow) -->
+      <div
+        id="s5-rootzone"
+        data-composition-id="s5-rootzone"
+        data-composition-src="compositions/s5-rootzone.html"
+        data-start="27.0"
+        data-duration="6.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 06 · 33.8–41.4   Plant Black Box: summary and history (real footage) -->
+      <div
+        id="s6-blackbox"
+        data-composition-id="s6-blackbox"
+        data-composition-src="compositions/s6-blackbox.html"
+        data-start="33.8"
+        data-duration="7.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 07 · 41.4–49.0   Limits: what it will not do -->
+      <div
+        id="s7-limits"
+        data-composition-id="s7-limits"
+        data-composition-src="compositions/s7-limits.html"
+        data-start="41.4"
+        data-duration="7.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 08 · 49.0–55.6   Built for the field: Hindi / English hero -->
+      <div
+        id="s8-field"
+        data-composition-id="s8-field"
+        data-composition-src="compositions/s8-field.html"
+        data-start="49.0"
+        data-duration="6.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- 09 · 55.6–62.4   Close: Growing Root footage -> brand end card -->
+      <div
+        id="s9-close"
+        data-composition-id="s9-close"
+        data-composition-src="compositions/s9-close.html"
+        data-start="55.6"
+        data-duration="6.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <!-- Voiceover: offline macOS speech (voice Tara, en_IN) placed on the film clock by scripts/make_voiceover.py -->
+      <audio
+        id="narration"
+        class="clip"
+        data-start="0"
+        data-duration="62.4"
+        data-track-index="11"
+        data-volume="1"
+        src="assets/voice/narration.wav"
+        preload="auto"
+      ></audio>
+    </div>
+    <script>
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

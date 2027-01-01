@@ -1,0 +1,349 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      --ivory: var(--brand-ivory, #f2ebd9);
+      --ink: var(--brand-ink, #101f18);
+      --forest-deep: var(--brand-forest-deep, #0a1d16);
+      --forest-black: #06130e;
+      --forest-mid: #1b4634;
+      --amber-soft: var(--brand-amber-soft, #d9a758);
+      font-family: 'Inter', sans-serif;
+      color: var(--ivory);
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    .bb-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1100px 800px at 86% 34%, rgba(27, 70, 52, 0.85), rgba(27, 70, 52, 0) 70%),
+        radial-gradient(760px 560px at 0% 100%, rgba(169, 118, 31, 0.16), rgba(169, 118, 31, 0) 70%),
+        var(--forest-deep);
+    }
+    .bb-left,
+    .bb-ui,
+    .bb-shut,
+    .bb-reveal,
+    .bb-wipe {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .bb-label {
+      position: absolute;
+      left: 110px;
+      top: 94px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      line-height: 1.2;
+      color: var(--amber-soft);
+      text-transform: uppercase;
+    }
+    .bb-h2 {
+      position: absolute;
+      left: 110px;
+      top: 150px;
+      width: 560px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 114px;
+      line-height: 0.95;
+      letter-spacing: -0.018em;
+      color: var(--ivory);
+    }
+    .bb-l1 {
+      display: block;
+    }
+    .bb-line {
+      display: block;
+      overflow: hidden;
+      padding: 0 0.06em 0.08em 0;
+      margin-bottom: -0.08em;
+    }
+    .bb-line > span {
+      display: block;
+    }
+    .bb-rem {
+      font-style: italic;
+      color: var(--amber-soft);
+    }
+    .bb-nowrap {
+      white-space: nowrap;
+    }
+    .bb-sub {
+      position: absolute;
+      left: 110px;
+      top: 438px;
+      width: 540px;
+      font-family: 'Inter', sans-serif;
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.42;
+      color: rgba(242, 235, 217, 0.82);
+    }
+    .bb-chapters {
+      position: absolute;
+      left: 110px;
+      top: 608px;
+      width: 550px;
+    }
+    .bb-ch {
+      position: relative;
+      height: 132px;
+      padding: 8px 0 0 28px;
+    }
+    .bb-ch + .bb-ch {
+      margin-top: 16px;
+    }
+    .bb-ch-inner {
+      display: block;
+    }
+    .bb-ch-top {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .bb-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+      color: var(--amber-soft);
+    }
+    .bb-name {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 44px;
+      line-height: 1.1;
+      color: var(--ivory);
+    }
+    .bb-desc {
+      margin-top: 5px;
+      font-family: 'Inter', sans-serif;
+      font-size: 28px;
+      line-height: 1.28;
+      color: rgba(242, 235, 217, 0.76);
+    }
+    .bb-ind-bar {
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 112px;
+      background: var(--amber-soft);
+      transform-origin: 50% 0%;
+    }
+    .bb-back {
+      position: absolute;
+      left: 712px;
+      top: 242px;
+      width: 1120px;
+      height: 630px;
+      border-radius: 16px;
+      background: var(--forest-black);
+      box-shadow: 0 44px 90px rgba(0, 0, 0, 0.42);
+    }
+    .bb-video {
+      position: absolute;
+      left: 700px;
+      top: 230px;
+      width: 1120px;
+      height: 630px;
+      object-fit: cover;
+      border-radius: 14px;
+      z-index: 2;
+    }
+    .bb-edge {
+      position: absolute;
+      left: 700px;
+      top: 230px;
+      width: 1120px;
+      height: 630px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(242, 235, 217, 0.26);
+      z-index: 3;
+    }
+    .bb-shut-in,
+    .bb-reveal-in {
+      position: absolute;
+      left: 700px;
+      top: 230px;
+      width: 1120px;
+      height: 630px;
+      border-radius: 14px;
+      background: var(--forest-deep);
+    }
+    .bb-shut-in {
+      z-index: 6;
+      box-shadow: inset 0 -4px 0 var(--amber-soft);
+    }
+    .bb-reveal-in {
+      z-index: 5;
+    }
+    .bb-cap {
+      position: absolute;
+      left: 700px;
+      top: 178px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: rgba(242, 235, 217, 0.7);
+      text-transform: uppercase;
+    }
+    .bb-foot {
+      position: absolute;
+      left: 700px;
+      top: 890px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 38px;
+      line-height: 1.2;
+      color: var(--ivory);
+    }
+    .bb-foot-r {
+      position: absolute;
+      right: 110px;
+      top: 898px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: rgba(242, 235, 217, 0.62);
+      text-transform: uppercase;
+    }
+    .bb-wipe-in {
+      position: absolute;
+      inset: 0;
+      background: var(--forest-black);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s6-blackbox" data-width="1920" data-height="1080">
+    <div class="bb-bg" data-layout-ignore></div>
+    <div class="bb-back" data-layout-ignore></div>
+
+    <div id="s6-left" class="clip bb-left" data-start="0" data-duration="7.6" data-track-index="1">
+      <div class="bb-label">06 — Plant Black Box</div>
+      <div class="bb-h2">
+        <span class="bb-l1">The field</span>
+        <span class="bb-line" data-layout-allow-overflow><span class="bb-l2-in bb-rem">remembers.</span></span>
+      </div>
+      <div class="bb-sub">Every observation and follow-up is kept in order — append-only, <span class="bb-nowrap">owner-scoped.</span></div>
+      <div class="bb-chapters">
+        <span class="bb-ind-bar" data-layout-ignore></span>
+        <div class="bb-ch bb-ch1">
+          <div class="bb-ch-inner">
+            <div class="bb-ch-top"><span class="bb-num">01</span><span class="bb-name">Field summary</span></div>
+            <div class="bb-desc">Deterministic summary, aggregated from saved records only.</div>
+          </div>
+        </div>
+        <div class="bb-ch bb-ch2">
+          <div class="bb-ch-inner">
+            <div class="bb-ch-top"><span class="bb-num">02</span><span class="bb-name">History &amp; follow-up</span></div>
+            <div class="bb-desc">Chronological log: observed change kept from unverified cause.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s6-ui" class="clip bb-ui" data-start="0" data-duration="7.6" data-track-index="2">
+      <div class="bb-cap">Real capture · Plant Black Box · sample plot “nabo”</div>
+      <div class="bb-edge" data-layout-ignore></div>
+      <div class="bb-foot-r">Append-only</div>
+    </div>
+
+    <video
+      id="s6-video-summary" data-hf-media-start-basis="local"
+      class="clip bb-video"
+      data-start="0.55"
+      data-duration="3.65"
+      data-track-index="3"
+      data-media-start="0.05"
+      src="assets/footage/summary.mp4"
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <video
+      id="s6-video-history" data-hf-media-start-basis="local"
+      class="clip bb-video"
+      data-start="4.22"
+      data-duration="3.38"
+      data-track-index="4"
+      data-playback-rate="0.5"
+      src="assets/footage/history.mp4"
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <div id="s6-reveal" class="clip bb-reveal" data-start="0.2" data-duration="0.65" data-track-index="5">
+      <div class="bb-reveal-in" data-layout-ignore></div>
+    </div>
+
+    <div id="s6-shut-close" class="clip bb-shut" data-start="4.02" data-duration="0.19" data-track-index="6">
+      <div class="bb-shut-in bb-shut-a" data-layout-ignore></div>
+    </div>
+    <div id="s6-shut-open" class="clip bb-shut" data-start="4.21" data-duration="0.21" data-track-index="7">
+      <div class="bb-shut-in bb-shut-b" data-layout-ignore></div>
+    </div>
+
+    <div id="s6-footA" class="clip bb-ui" data-start="0.7" data-duration="3.3" data-track-index="8">
+      <div class="bb-foot bb-foot-a">A deterministic summary of saved records only.</div>
+    </div>
+    <div id="s6-footB" class="clip bb-ui" data-start="4.35" data-duration="3.2" data-track-index="9">
+      <div class="bb-foot bb-foot-b">Observed change is logged; cause stays unverified.</div>
+    </div>
+
+    <div id="s6-wipe" class="clip bb-wipe" data-start="7.3" data-duration="0.3" data-track-index="10">
+      <div class="bb-wipe-in" data-layout-ignore></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(".bb-l2-in", { yPercent: 114 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.06);
+      tl.fromTo(".bb-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.34);
+
+      // Chapter list; the bar moves from summary to history when the footage cuts.
+      tl.fromTo(".bb-chapters", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.55);
+      tl.fromTo(".bb-ind-bar", { scaleY: 0 }, { scaleY: 1, duration: 0.36, ease: "power2.out" }, 0.75);
+      tl.fromTo(".bb-ch2 .bb-ch-inner", { opacity: 0.66 }, { opacity: 0.66, duration: 0.01 }, 0);
+      tl.to(".bb-ch1 .bb-ch-inner", { opacity: 0.66, duration: 0.28, ease: "power2.inOut" }, 4.04);
+      tl.to(".bb-ch2 .bb-ch-inner", { opacity: 1, duration: 0.28, ease: "power2.inOut" }, 4.2);
+      tl.to(".bb-ind-bar", { y: 148, duration: 0.34, ease: "power3.inOut" }, 4.04);
+
+      // Window: curtain lifts, summary plays, shutter swaps to the slower history capture.
+      tl.fromTo(".bb-reveal-in", { scaleY: 1, transformOrigin: "50% 100%" }, { scaleY: 0, duration: 0.55, ease: "expo.inOut" }, 0.25);
+      tl.fromTo(".bb-cap", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.45);
+      tl.fromTo(".bb-foot-r", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.9);
+
+      tl.fromTo(".bb-shut-a", { scaleY: 0, transformOrigin: "50% 0%" }, { scaleY: 1, duration: 0.19, ease: "power2.in" }, 4.02);
+      tl.fromTo(".bb-shut-b", { scaleY: 1, transformOrigin: "50% 100%" }, { scaleY: 0, duration: 0.21, ease: "power2.out" }, 4.21);
+
+      tl.fromTo(".bb-foot-a", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.7);
+      tl.fromTo(".bb-foot-b", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 4.4);
+
+      // Forest-black panel rises to carry the film into "what it will not do".
+      tl.fromTo(".bb-wipe-in", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.3, ease: "power3.inOut" }, 7.3);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s6-blackbox"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

@@ -1,0 +1,296 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      --ivory: var(--brand-ivory, #f2ebd9);
+      --ink: var(--brand-ink, #101f18);
+      --forest-black: #06130e;
+      --forest-deep: var(--brand-forest-deep, #0a1d16);
+      --forest-mid: #1b4634;
+      --amber-soft: var(--brand-amber-soft, #d9a758);
+      --rust-light: #e08d6f;
+      font-family: 'Inter', sans-serif;
+      color: var(--ivory);
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    .lm-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1080px 760px at 92% 0%, rgba(27, 70, 52, 0.8), rgba(27, 70, 52, 0) 70%),
+        radial-gradient(820px 620px at 0% 100%, rgba(169, 118, 31, 0.17), rgba(169, 118, 31, 0) 70%),
+        var(--forest-black);
+    }
+    .lm-frame {
+      position: absolute;
+      left: 42px;
+      top: 42px;
+      width: 1836px;
+      height: 996px;
+      pointer-events: none;
+    }
+    .lm-frame rect {
+      fill: none;
+      stroke: rgba(242, 235, 217, 0.2);
+      stroke-width: 2;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .lm-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .lm-meta {
+      position: absolute;
+      left: 110px;
+      top: 88px;
+      right: 110px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .lm-meta-l {
+      font-weight: 700;
+      color: var(--amber-soft);
+    }
+    .lm-meta-r {
+      color: rgba(242, 235, 217, 0.64);
+    }
+    .lm-h1 {
+      position: absolute;
+      left: 110px;
+      top: 134px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: 114px;
+      line-height: 1;
+      letter-spacing: -0.018em;
+      color: var(--ivory);
+    }
+    .lm-not {
+      font-style: italic;
+      color: var(--amber-soft);
+    }
+    .lm-row {
+      position: absolute;
+      left: 110px;
+      width: 1700px;
+      height: 134px;
+    }
+    .lm-row1 {
+      top: 330px;
+    }
+    .lm-row2 {
+      top: 466px;
+    }
+    .lm-row3 {
+      top: 602px;
+    }
+    .lm-rule {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 1px;
+      background: rgba(242, 235, 217, 0.24);
+      transform-origin: 0% 50%;
+    }
+    .lm-cross {
+      position: absolute;
+      left: 0;
+      top: 24px;
+      width: 46px;
+      height: 46px;
+      display: block;
+    }
+    .lm-cross circle,
+    .lm-cross line {
+      fill: none;
+      stroke: var(--rust-light);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .lm-cross circle {
+      stroke: rgba(224, 141, 111, 0.55);
+      stroke-width: 2;
+    }
+    .lm-num {
+      position: absolute;
+      left: 70px;
+      top: 36px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+      color: var(--amber-soft);
+    }
+    .lm-state {
+      position: absolute;
+      left: 150px;
+      top: 22px;
+      width: 1550px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: 58px;
+      line-height: 1.16;
+      letter-spacing: -0.008em;
+      color: var(--ivory);
+    }
+    .lm-w {
+      display: inline-block;
+    }
+    .lm-close {
+      position: absolute;
+      left: 110px;
+      top: 760px;
+      width: 1700px;
+    }
+    .lm-cbar {
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 5px;
+      height: 124px;
+      background: var(--amber-soft);
+      transform-origin: 50% 0%;
+    }
+    .lm-ctext {
+      position: absolute;
+      left: 38px;
+      top: 0;
+      width: 1640px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 52px;
+      line-height: 1.18;
+      color: var(--ivory);
+    }
+    .lm-hl {
+      color: var(--amber-soft);
+    }
+    .lm-uline {
+      position: absolute;
+      left: 38px;
+      top: 132px;
+      width: 1630px;
+      height: 2px;
+      background: rgba(217, 167, 88, 0.7);
+      transform-origin: 0% 50%;
+    }
+    .lm-foot {
+      position: absolute;
+      left: 148px;
+      top: 162px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      color: rgba(242, 235, 217, 0.62);
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s7-limits" data-width="1920" data-height="1080">
+    <div class="lm-bg" data-layout-ignore></div>
+    <svg class="lm-frame" viewBox="0 0 1836 996" aria-hidden="true" data-layout-ignore>
+      <rect x="1" y="1" width="1834" height="994" pathLength="1" />
+    </svg>
+
+    <div id="s7-head" class="clip lm-layer" data-start="0" data-duration="7.6" data-track-index="1">
+      <div class="lm-meta">
+        <span class="lm-meta-l">07 — What it will not do</span>
+        <span class="lm-meta-r">Input safety boundary</span>
+      </div>
+      <div class="lm-h1">What it will <span class="lm-not">not</span> do.</div>
+
+      <div class="lm-row lm-row1">
+        <div class="lm-rule" data-layout-ignore></div>
+        <svg class="lm-cross" viewBox="0 0 46 46" aria-hidden="true" data-layout-ignore>
+          <circle cx="23" cy="23" r="21" pathLength="1" />
+          <line x1="14" y1="14" x2="32" y2="32" pathLength="1" />
+          <line x1="32" y1="14" x2="14" y2="32" pathLength="1" />
+        </svg>
+        <div class="lm-num">01</div>
+        <div class="lm-state"><span class="lm-w">Prescribe</span> <span class="lm-w">fertiliser</span> <span class="lm-w">or</span> <span class="lm-w">pesticide</span> <span class="lm-w">from</span> <span class="lm-w">leaf</span> <span class="lm-w">colour.</span></div>
+      </div>
+
+      <div class="lm-row lm-row2">
+        <div class="lm-rule" data-layout-ignore></div>
+        <svg class="lm-cross" viewBox="0 0 46 46" aria-hidden="true" data-layout-ignore>
+          <circle cx="23" cy="23" r="21" pathLength="1" />
+          <line x1="14" y1="14" x2="32" y2="32" pathLength="1" />
+          <line x1="32" y1="14" x2="14" y2="32" pathLength="1" />
+        </svg>
+        <div class="lm-num">02</div>
+        <div class="lm-state"><span class="lm-w">Claim</span> <span class="lm-w">an</span> <span class="lm-w">intervention</span> <span class="lm-w">caused</span> <span class="lm-w">an</span> <span class="lm-w">improvement.</span></div>
+      </div>
+
+      <div class="lm-row lm-row3">
+        <div class="lm-rule" data-layout-ignore></div>
+        <svg class="lm-cross" viewBox="0 0 46 46" aria-hidden="true" data-layout-ignore>
+          <circle cx="23" cy="23" r="21" pathLength="1" />
+          <line x1="14" y1="14" x2="32" y2="32" pathLength="1" />
+          <line x1="32" y1="14" x2="14" y2="32" pathLength="1" />
+        </svg>
+        <div class="lm-num">03</div>
+        <div class="lm-state"><span class="lm-w">Present</span> <span class="lm-w">a</span> <span class="lm-w">leaf</span> <span class="lm-w">photo</span> <span class="lm-w">as</span> <span class="lm-w">proof</span> <span class="lm-w">of</span> <span class="lm-w">soil</span> <span class="lm-w">or</span> <span class="lm-w">root</span> <span class="lm-w">conditions.</span></div>
+      </div>
+
+      <div class="lm-close">
+        <span class="lm-cbar" data-layout-ignore></span>
+        <div class="lm-ctext">Those boundaries are <span class="lm-hl">enforced in the rules</span>, not just in the wording.</div>
+        <div class="lm-uline" data-layout-ignore></div>
+        <div class="lm-foot">Assessment rules · input safety boundary</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      // The boundary frame draws around the whole poster.
+      tl.fromTo(".lm-frame rect", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.5, ease: "power2.inOut" }, 0.1);
+
+      const rows = [
+        { sel: ".lm-row1", t: 0.22 },
+        { sel: ".lm-row2", t: 1.14 },
+        { sel: ".lm-row3", t: 2.06 },
+      ];
+      rows.forEach(({ sel, t }) => {
+        tl.fromTo(sel + " .lm-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.inOut" }, t);
+        tl.fromTo(sel + " .lm-cross circle", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" }, t + 0.2);
+        tl.fromTo(sel + " .lm-cross line", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.24, ease: "power3.out", stagger: 0.07 }, t + 0.32);
+        tl.fromTo(sel + " .lm-num", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, t + 0.18);
+        tl.fromTo(sel + " .lm-w", { opacity: 0.07 }, { opacity: 1, duration: 0.28, ease: "power2.out", stagger: 0.045 }, t + 0.12);
+      });
+
+      // Closing line lands once all three boundaries are on the table.
+      tl.fromTo(".lm-cbar", { scaleY: 0 }, { scaleY: 1, duration: 0.4, ease: "power3.out" }, 3.95);
+      tl.fromTo(".lm-ctext", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 4.0);
+      tl.fromTo(".lm-uline", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.inOut" }, 4.75);
+      tl.fromTo(".lm-foot", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 4.75);
+
+      // Quiet the headline's left rule as the eye moves down.
+      window.__timelines = window.__timelines || {};
+      window.__timelines["s7-limits"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>
